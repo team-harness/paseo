@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `6d8938e26`，同步于 2026-11-28。
-- 最近同步 merge commit：`d3584462a89092826042eb9b86a8cb2e0fe5ddf6`，同步于 2026-11-28。
+- 最近同步基线：`upstream/main` = `b1677e58`，同步于 2026-11-29。
+- 最近同步 merge commit：`012ae8ce3f4d9f75dc66957861c1f884829d1aab`，同步于 2026-11-29。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,13 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-11-29: `upstream/main` `b1677e58` / `0.18.1`
+
+- 合入 `6d8938e26` 之后的 55 个提交，涵盖模型选择、文件操作、图片附件上传、CLI 启动、既有 Agent 计划列表、Provider 用量遥测及终端修复。
+- 将状态汇总、Prompt Library、文档分享和旧用量响应兼容迁入上游 `DaemonClientCore`。Codex 接入上游限额遥测，保留按 turn 核算 token 和费用。Diff 文件操作复用上游入口，保留 Review 汇总并接入新版纯文本发送接口。已有 Agent 计划编辑、完整 Composer 历史、旧 Host 时间线分页和 MAIForce 共享配置继续保留。
+- Server、CLI、音频组件和桌面主进程编译通过，全仓 typecheck、lint、format 及 1,437 项定向测试通过。5 项 Chromium 用例覆盖 Review、跨 Provider 搜索、Composer 历史、已有 Agent 的计划编辑和状态栏。Review 用例改为等待正文出现再模拟选区。静态索引存在覆盖缺口，交叉点另经 Git 差异、源码和测试复核。
+- 本轮执行源码同步。合并在隔离工作区完成，主工作区的四处文档删除保留。主 daemon 的监听 PID 为 `55337`，健康检查返回 HTTP 200。
 
 ### 2026-11-28: `upstream/main` `6d8938e26` / `0.18.1`
 
