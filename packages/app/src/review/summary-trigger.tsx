@@ -26,7 +26,6 @@ import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { navigateToWorkspace } from "@/stores/navigation-active-workspace-store";
 import { selectAgentTurnPresentation, useSessionStore, type Agent } from "@/stores/session-store";
 import { createUserMessage, generateMessageId } from "@/types/stream";
-import { encodeImages } from "@/utils/encode-images";
 import { toErrorMessage } from "@/utils/error-messages";
 import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { normalizeWorkspaceOpaqueId, normalizeWorkspacePath } from "@/utils/workspace-identity";
@@ -294,7 +293,6 @@ export function ReviewSummaryTrigger(props: BuildWorkspaceReviewKeyInput) {
             agentId,
             text: submitText,
             attachments: [],
-            encodeImages,
             submission: createMessageSubmissionWriter(props.serverId),
           });
         },

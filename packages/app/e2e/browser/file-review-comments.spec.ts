@@ -11,6 +11,7 @@ import { openChangesPanel } from "../support/helpers/workspace-tabs";
 
 async function selectPreviewText(page: Page, text: string, occurrence = 0): Promise<void> {
   const filePane = page.getByTestId("workspace-file-pane").filter({ visible: true });
+  await expect(filePane).toContainText(text);
   await filePane.evaluate(
     (element, selectionTarget) => {
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
