@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `b1677e58`，同步于 2026-11-29。
-- 最近同步 merge commit：`012ae8ce3f4d9f75dc66957861c1f884829d1aab`，同步于 2026-11-29。
+- 最近同步基线：`upstream/main` = `95a90f52`，同步于 2026-11-30。
+- 最近同步 merge commit：`dd4390cb49f173cade633f834b7ee02fb9c9e3f9`，同步于 2026-11-30。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,13 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-11-30 · `upstream/main` `95a90f52` / `0.18.1`
+
+- 合入 `b1677e58` 之后的 36 个提交。上游新增 Workflows workspace，修复桌面 CLI 参数传递和日志分页，改进 Host 连接期间的计划页、聊天记录缓存、模型选择和移动端输入。
+- 持久化配置接入上游的严格插件来源校验，保留 fork 的 `bundledPlugins` 和 `daemon.autoContinue`。协议接入上游的字段兼容改进，保留状态汇总、Prompt Library、文档分享和旧 Host 时间线分页。
+- Server、CLI、Workflows、音频组件及桌面主进程编译通过。全仓 typecheck、lint、format 和 1,081 项定向测试通过，其中 Server 481 项、App 226 项、Client、协议、CLI 与桌面 361 项、Workflows 13 项。5 项 Chromium 用例覆盖 Composer 焦点和历史、Host 连接期间的计划页及状态栏。静态索引有覆盖缺口，配置冲突另经源码、Git 差异和测试核对。
+- 本轮执行源码同步。合并在隔离工作区完成，主工作区四处未提交的文档删除均保留。主 daemon 监听 PID 为 `64246`，健康检查返回 HTTP 200。
 
 ### 2026-11-29: `upstream/main` `b1677e58` / `0.18.1`
 
