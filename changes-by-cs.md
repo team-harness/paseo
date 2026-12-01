@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `95a90f52`，同步于 2026-11-30。
-- 最近同步 merge commit：`dd4390cb49f173cade633f834b7ee02fb9c9e3f9`，同步于 2026-11-30。
+- 最近同步基线：`upstream/main` = `6e1dbe31`，同步于 2026-12-01。
+- 最近同步 merge commit：`df7c63f9022cd8defa64b2d3ce9d1dd91eec94d9`，同步于 2026-12-01。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-01 · `upstream/main` `6e1dbe31` / `0.18.2`
+
+- 合入 `95a90f52` 之后的 68 个提交。上游引入 SQLite 时间线与会话内 Provider 切换，改进缓存会话重开、连接替换后的同步、工作区恢复、Agent 工具设置及工作树归档。
+- Daemon 启停接入 SQLite 时间线，保留独立的用量账本和状态汇总。Provider 子 Agent 的异步活动检查迁移到上游异步接口，保留父回合结束后的活动判断。保留旧 Host 的有界时间线分页、Prompt Library、Review 和 MAIForce 共享配置兼容。
+- Threadshare 用时间线行锚点匹配 Prompt 索引，沿用 v1 导出格式。Provider 切换标记及其会话 ID 留在本地历史中。
+- Server、CLI、Workflows、音频组件和桌面主进程编译通过。全仓类型检查、Lint、格式化与 1,039 项定向测试通过。启动测试另有 30 项未纳入本轮筛选。4 项 Chromium 用例覆盖 Provider 切换与重载、连接替换、Composer 历史和文件 Review。静态索引覆盖有限，交叉点另经源码、Git 差异和相关测试复核。
+- 本轮执行源码同步。合并在隔离工作区完成，主工作区保留四处未提交的文档删除。主 daemon 监听 PID 为 `45431`，健康检查返回 HTTP 200。
 
 ### 2026-11-30 · `upstream/main` `95a90f52` / `0.18.1`
 
