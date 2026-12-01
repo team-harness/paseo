@@ -444,7 +444,7 @@ export function selectChatHistoryFromPrompt(
   promptSeq: number,
 ): StreamItem[] | null {
   const startIndex = items.findIndex(
-    (item) => item.kind === "user_message" && item.timelineCursor?.seq === promptSeq,
+    (item) => item.kind === "user_message" && item.timelineCursor?.anchorSeq === promptSeq,
   );
   return startIndex === -1 ? null : items.slice(startIndex);
 }
@@ -482,8 +482,8 @@ export function selectChatHistoryPromptRange(
 ): StreamItem[] | null {
   return selectChatHistoryRange(
     items,
-    (item) => item.kind === "user_message" && item.timelineCursor?.seq === startPromptSeq,
-    (item) => item.kind === "user_message" && item.timelineCursor?.seq === endPromptSeq,
+    (item) => item.kind === "user_message" && item.timelineCursor?.anchorSeq === startPromptSeq,
+    (item) => item.kind === "user_message" && item.timelineCursor?.anchorSeq === endPromptSeq,
   );
 }
 
@@ -540,7 +540,7 @@ function exportItem(item: StreamItem): SharedChatEntry | null {
         ...(item.preTokens === undefined ? {} : { preTokens: item.preTokens }),
       };
     case "plugin":
-      return null;
+    case "provider_switch":
     case "turn_summary":
       return null;
     case "tool_call": {

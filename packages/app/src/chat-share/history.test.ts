@@ -92,9 +92,18 @@ describe("exportChatHistory", () => {
         kind: "assistant_message",
         id: "assistant-1",
         messageId: "provider-assistant-id",
-        timelineCursor: { epoch: "live", seq: 4 },
+        timelineCursor: { epoch: "live", seq: 4, anchorSeq: 4 },
         text: "## Summary\n\nDone",
         timestamp: new Date("2026-07-28T00:00:01.000Z"),
+      },
+      {
+        kind: "provider_switch",
+        id: "switch-1",
+        timestamp: new Date("2026-07-28T00:00:01.500Z"),
+        fromProvider: "codex",
+        toProvider: "claude",
+        fromSessionId: "old-provider-session",
+        toSessionId: "new-provider-session",
       },
       {
         kind: "tool_call",
@@ -500,7 +509,7 @@ describe("exportChatHistory", () => {
       {
         kind: "user_message",
         id: "user-2",
-        timelineCursor: { epoch: "epoch-1", seq: 3 },
+        timelineCursor: { epoch: "epoch-1", seq: 4, anchorSeq: 3 },
         text: "Second request",
         timestamp: new Date("2026-07-28T00:00:03.000Z"),
       },
@@ -524,7 +533,7 @@ describe("exportChatHistory", () => {
       {
         kind: "user_message",
         id: "user-1",
-        timelineCursor: { epoch: "epoch-1", seq: 1 },
+        timelineCursor: { epoch: "epoch-1", seq: 2, anchorSeq: 1 },
         text: "First request",
         timestamp: new Date("2026-07-28T00:00:00.000Z"),
       },
@@ -537,7 +546,7 @@ describe("exportChatHistory", () => {
       {
         kind: "user_message",
         id: "user-2",
-        timelineCursor: { epoch: "epoch-1", seq: 3 },
+        timelineCursor: { epoch: "epoch-1", seq: 4, anchorSeq: 3 },
         text: "Second request",
         timestamp: new Date("2026-07-28T00:00:02.000Z"),
       },
@@ -565,7 +574,7 @@ describe("exportChatHistory", () => {
       {
         kind: "user_message",
         id: "user-3",
-        timelineCursor: { epoch: "epoch-1", seq: 5 },
+        timelineCursor: { epoch: "epoch-1", seq: 5, anchorSeq: 5 },
         text: "Third request",
         timestamp: new Date("2026-07-28T00:00:04.000Z"),
       },
