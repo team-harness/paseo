@@ -16,7 +16,8 @@ import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-moda
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/contexts/toast-context";
-import { dispatchComposerAgentMessage, queueComposerMessage } from "@/composer/actions";
+import { dispatchComposerAgentMessage, enqueueComposerAgentMessage } from "@/composer/actions";
+import { resolveActiveSendBehavior } from "@/composer/input/state";
 import {
   createMessageSubmissionWriter,
   handoffCreatedAgentMessageSubmission,
@@ -73,7 +74,6 @@ export function ReviewSummaryTrigger(props: BuildWorkspaceReviewKeyInput) {
   const client = useHostRuntimeClient(props.serverId);
   const agentsMap = useSessionStore((state) => state.sessions[props.serverId]?.agents ?? null);
   const setAgents = useSessionStore((state) => state.setAgents);
-  const setQueuedMessages = useSessionStore((state) => state.setQueuedMessages);
   const [visible, setVisible] = useState(false);
   const [selectingAgent, setSelectingAgent] = useState(false);
   const [isDelivering, setIsDelivering] = useState(false);
@@ -266,33 +266,32 @@ export function ReviewSummaryTrigger(props: BuildWorkspaceReviewKeyInput) {
       const text = buildAgentPrompt(entries, Boolean(deliverySession));
       const session = useSessionStore.getState().sessions[props.serverId];
       const isRunning = selectAgentTurnPresentation(session, agentId).isActive;
+      const hasPendingPermission = Array.from(session?.pendingPermissions.values() ?? []).some(
+        (permission) => permission.agentId === agentId,
+      );
+      const sendBehavior = resolveActiveSendBehavior(
+        appSettings.sendBehavior,
+        hasPendingPermission,
+        session?.serverInfo?.features?.agentMessageQueue === true,
+      );
       const result = await submitReviewMessageViaComposer({
         message: text,
-        sendBehavior: appSettings.sendBehavior,
+        sendBehavior,
         isAgentRunning: isRunning,
-        queueMessage: (queuedText) => {
-          const queued = queueComposerMessage({
+        queueMessage: (queuedText) =>
+          enqueueComposerAgentMessage({
+            client,
             agentId,
             text: queuedText,
             attachments: [],
-            queue: {
-              read: (queuedAgentId) =>
-                useSessionStore
-                  .getState()
-                  .sessions[props.serverId]?.queuedMessages.get(queuedAgentId) ?? [],
-              write: (updater) => setQueuedMessages(props.serverId, updater),
-            },
-          });
-          if (!queued.queued) {
-            throw new Error(t("review.summary.agentUnavailable"));
-          }
-        },
+          }),
         submitMessage: async (submitText) => {
           await dispatchComposerAgentMessage({
             client,
             agentId,
             text: submitText,
             attachments: [],
+            activeTurnBehavior: sendBehavior === "queue" ? undefined : sendBehavior,
             submission: createMessageSubmissionWriter(props.serverId),
           });
         },
@@ -315,7 +314,6 @@ export function ReviewSummaryTrigger(props: BuildWorkspaceReviewKeyInput) {
       finishDelivery,
       openAgent,
       props.serverId,
-      setQueuedMessages,
       t,
       toast,
     ],

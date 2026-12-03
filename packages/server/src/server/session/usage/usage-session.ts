@@ -39,9 +39,15 @@ export class UsageSession {
           error: null,
           // COMPAT(usageReportStreaming): added in v0.11.0, remove after 2027-04-05.
           // Old clients ignore unknown updates and consume this final array.
-          reports: reports.map((entry) =>
-            Object.assign({}, entry, { report: Object.assign({ windows: [] }, entry.report) }),
-          ),
+          reports: reports.flatMap(({ report, ...entry }) => {
+            if (report.status === "not_fetched") return [];
+            return [
+              {
+                ...entry,
+                report: { ...report, windows: "windows" in report ? report.windows : [] },
+              },
+            ];
+          }),
         },
       });
     } catch (error) {

@@ -14,6 +14,12 @@ test("lists reports from usage sources", async () => {
     sourceLabel: "Fixture",
     report: { status: "available" as const, windows: [] },
   };
+  const manual = {
+    ...entry,
+    id: "fixture:manual",
+    refresh: "manual" as const,
+    report: { status: "not_fetched" as const },
+  };
   const usage = new UsageSession({
     isEnabled: () => true,
     emit: (message) => emitted.push(message),
@@ -21,7 +27,8 @@ test("lists reports from usage sources", async () => {
       async listUsageReports(options) {
         requested.push({ forceRefresh: options.forceRefresh, reportIds: options.reportIds });
         options.onReport?.(entry);
-        return [entry];
+        options.onReport?.(manual);
+        return [entry, manual];
       },
       async listLegacyUsage() {
         return { fetchedAt: "2026-01-01T00:00:00.000Z", providers: [] };
@@ -34,6 +41,7 @@ test("lists reports from usage sources", async () => {
   expect(requested).toEqual([{ forceRefresh: undefined, reportIds: undefined }]);
   expect(emitted).toEqual([
     { type: "usage.list_reports.update", payload: { requestId: "list", report: entry } },
+    { type: "usage.list_reports.update", payload: { requestId: "list", report: manual } },
     {
       type: "usage.list_reports.response",
       payload: { requestId: "list", error: null, reports: [entry] },

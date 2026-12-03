@@ -40,6 +40,7 @@ function emptyState(): ReviewDeliveryState {
 describe("review delivery", () => {
   it.each([
     { sendBehavior: "interrupt" as const, isAgentRunning: true },
+    { sendBehavior: "steer" as const, isAgentRunning: true },
     { sendBehavior: "queue" as const, isAgentRunning: false },
   ])(
     "submits through Composer for $sendBehavior behavior when running=$isAgentRunning",
@@ -77,6 +78,23 @@ describe("review delivery", () => {
     ).resolves.toBe("queued");
 
     expect(queueMessage).toHaveBeenCalledWith("Review comments");
+    expect(submitMessage).not.toHaveBeenCalled();
+  });
+
+  it("surfaces a queue rejection before recording delivery", async () => {
+    const error = new Error("The host rejected the queue request");
+    const submitMessage = vi.fn(async () => undefined);
+
+    await expect(
+      submitReviewMessageViaComposer({
+        message: "Review comments",
+        sendBehavior: "queue",
+        isAgentRunning: true,
+        queueMessage: vi.fn().mockRejectedValue(error),
+        submitMessage,
+      }),
+    ).rejects.toBe(error);
+
     expect(submitMessage).not.toHaveBeenCalled();
   });
 

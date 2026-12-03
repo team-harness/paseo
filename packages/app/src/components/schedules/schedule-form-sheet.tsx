@@ -20,7 +20,7 @@ import { ComboboxItem } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/segmented-control";
-import { HostStatusDotSlot } from "@/components/hosts/host-picker";
+import { HostStatusIcon } from "@/hosts/host-status-icon";
 import { createControlGeometry, type ControlSize } from "@/components/ui/control-geometry";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { Switch } from "@/components/ui/switch";
@@ -759,6 +759,13 @@ function ScheduleHostField({
     (input: SelectFieldRenderOptionInput<string>) => <HostOptionItem {...input} />,
     [],
   );
+  const hostTriggerLeading = useMemo(
+    () =>
+      state.selectedServerId ? (
+        <HostStatusIcon serverId={state.selectedServerId} size="md" backdrop="surface2" />
+      ) : null,
+    [state.selectedServerId],
+  );
 
   return (
     <SelectField
@@ -773,6 +780,7 @@ function ScheduleHostField({
       searchable={false}
       title="Host"
       size={size}
+      triggerLeading={hostTriggerLeading}
       triggerTestID="schedule-host-trigger"
       renderOption={renderHostOption}
     />
@@ -1221,7 +1229,16 @@ function HostOptionItem({
   active,
   onPress,
 }: SelectFieldRenderOptionInput<string>): ReactElement {
-  const leadingSlot = useMemo(() => <HostStatusDotSlot serverId={option.value} />, [option.value]);
+  const leadingSlot = useMemo(
+    () => (
+      <HostStatusIcon
+        serverId={option.value}
+        size="md"
+        backdrop={active ? "surface1" : "surface0"}
+      />
+    ),
+    [active, option.value],
+  );
 
   return (
     <ComboboxItem

@@ -6,7 +6,7 @@ export interface SubmitReviewMessageViaComposerInput {
   message: string;
   sendBehavior: SendBehavior;
   isAgentRunning: boolean;
-  queueMessage: (message: string) => void;
+  queueMessage: (message: string) => Promise<void>;
   submitMessage: (message: string) => Promise<void>;
   failedToSendMessage?: string;
 }
@@ -18,7 +18,7 @@ export async function submitReviewMessageViaComposer(
   const result = await submitAgentInput({
     message: input.message,
     attachments: [],
-    forceSend: input.sendBehavior === "interrupt",
+    forceSend: input.sendBehavior !== "queue",
     isAgentRunning: input.isAgentRunning,
     canSubmit: true,
     queueMessage: ({ message }) => input.queueMessage(message),
