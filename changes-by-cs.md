@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `6e1dbe31`，同步于 2026-12-01。
-- 最近同步 merge commit：`df7c63f9022cd8defa64b2d3ce9d1dd91eec94d9`，同步于 2026-12-01。
+- 最近同步基线：`upstream/main` = `37c5f7458642f36ddf25c351c503c822a9db985d`，同步于 2026-12-03。
+- 最近同步 merge commit：`06bb1a2fc4489c580a81103d18b4da38b9dbe900`，同步于 2026-12-03。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,19 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-03 · `upstream/main` `37c5f745` / `0.19.0-beta.1`
+
+- 合入 `bac45474` 之后的 60 个提交。消息队列与时间线共用 `paseo.db`，并接入上游的 SQLite 存储加固、队列会话模式边界、Composer 后续草稿保护及插件修复。此前 fork 远端未包含中间版本的 JSON 队列，沿用上游 SQLite 初始化。
+- Review 投递复用新版 Composer 提交流程，保留当前草稿和按评论修订记账的行为。文件面板接入上游的 Host 连接状态，继续复用预览目标做下载和文档分享。
+- Server、CLI、Workflows、音频组件及桌面主进程编译通过。全仓类型检查、Lint、格式检查通过。服务端 178 项、App 112 项定向测试通过，另有 5 项 Chromium 用例覆盖草稿与排队、文件 Review 和已有 Agent 的计划编辑。静态工具仅返回 Git 差异，相关行为另经源码和测试核对。
+- 本轮范围为源码同步和验证。合并在隔离工作区完成。主 daemon 的监听 PID 为 `80088`，健康检查返回 HTTP 200。
+
+### 2026-12-02 · `upstream/main` `bac45474` / `0.18.2`（12 月 3 日补齐）
+
+- 合入 `6e1dbe31` 之后的 61 个提交，解决 13 个文件的冲突，合并提交为 `d7bf33edfc76b8aea4a7b0b77f4e6268ecf47828`。采用上游 daemon 消息队列，Review 收到入队确认后记录投递，旧 Host 沿用 Composer 的发送行为。
+- 保留完整 Prompt 历史、已有 Agent 的计划入口、Threadshare 和用量兼容。文档分享接入 daemon 状态目录访问限制。旧版用量最终响应过滤其客户端无法解析的 `not_fetched`，流式更新继续传递该状态。
+- 构建、全仓类型检查、Lint、格式化和 420 项定向测试通过。静态索引过期且覆盖有限，冲突处另经源码和测试核对。
 
 ### 2026-12-01 · `upstream/main` `6e1dbe31` / `0.18.2`
 
