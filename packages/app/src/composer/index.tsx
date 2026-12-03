@@ -166,7 +166,7 @@ import type {
   WorkspaceFileComposerAttachment,
   WorkspaceComposerAttachment,
 } from "@/attachments/types";
-import type { SelectedFile } from "@/attachments/selected-file";
+import { selectedFileFromWebFile, type SelectedFile } from "@/attachments/selected-file";
 import { resolveComposerAttachmentSubmitFormat } from "@/composer/attachments/submit";
 import { ComposerInputProvider, type ComposerInput } from "@/composer/session";
 import type { ComposerFocusOptions } from "@/composer/model";
@@ -959,6 +959,7 @@ interface ComposerProps {
   onForgeChangeRequestDetected?: () => void;
   onForgeChangeRequestAutoAttach?: (item: ForgeSearchItem) => void;
   cwd: string;
+  getDraftRevision: () => number;
   clearDraft: (lifecycle: "sent" | "abandoned") => void;
   /** When true, auto-focuses the text input on web. */
   autoFocus?: boolean;
@@ -1288,6 +1289,7 @@ function ComposerContentImpl({
   onForgeChangeRequestDetected,
   onForgeChangeRequestAutoAttach,
   cwd,
+  getDraftRevision,
   clearDraft,
   autoFocus = false,
   autoFocusKey,
@@ -1838,6 +1840,11 @@ function ComposerContentImpl({
               }
             }
           },
+          onProviderSwitchQueued: () => {
+            if (stagedProviderSwitch) {
+              settleStagedProviderSwitch(serverId, targetAgentId, stagedProviderSwitch);
+            }
+          },
           activeTurnBehavior,
           activeTurnId:
             activeTurnBehavior === "steer"
@@ -1940,6 +1947,7 @@ function ComposerContentImpl({
           await submitMessage(submitText, submitAttachments);
         },
         clearDraft,
+        getDraftRevision,
         setUserInput: replaceUserInput,
         setAttachments: (nextAttachments) => {
           setSelectedAttachments(composerWorkspaceAttachment.userAttachmentsOnly(nextAttachments));
@@ -1962,6 +1970,7 @@ function ComposerContentImpl({
       clearDraft,
       completeSubmit,
       enqueueMessage,
+      getDraftRevision,
       hasExternalContent,
       isAgentRunning,
       supportsQueue,
@@ -2102,6 +2111,13 @@ function ComposerContentImpl({
       }
     },
     [addFiles, client, t],
+  );
+
+  const handlePasteFiles = useCallback(
+    (files: File[]) => {
+      void uploadSelectedFiles(files.map(selectedFileFromWebFile));
+    },
+    [uploadSelectedFiles],
   );
 
   const handlePickFile = useCallback(async () => {
@@ -2812,6 +2828,7 @@ function ComposerContentImpl({
         attachmentMenuItems={attachmentMenuItems}
         onAttachButtonRef={handleAttachButtonRef}
         onAddImages={addImages}
+        onPasteFiles={handlePasteFiles}
         onPasteImages={handleNativePasteImages}
         client={client}
         isReadyForDictation={isDictationReady}

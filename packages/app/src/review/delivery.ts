@@ -18,6 +18,7 @@ export async function submitReviewMessageViaComposer(
   const result = await submitAgentInput({
     message: input.message,
     attachments: [],
+    submitBehavior: "preserve-and-lock",
     forceSend: input.sendBehavior !== "queue",
     isAgentRunning: input.isAgentRunning,
     canSubmit: true,
@@ -26,6 +27,7 @@ export async function submitReviewMessageViaComposer(
     clearDraft: () => undefined,
     setUserInput: () => undefined,
     setAttachments: () => undefined,
+    getDraftRevision: () => 0,
     setSendError: () => undefined,
     setIsProcessing: () => undefined,
     onSubmitError: (error) => {
