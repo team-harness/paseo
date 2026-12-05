@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `37c5f7458642f36ddf25c351c503c822a9db985d`，同步于 2026-12-03。
-- 最近同步 merge commit：`06bb1a2fc4489c580a81103d18b4da38b9dbe900`，同步于 2026-12-03。
+- 最近同步基线：`upstream/main` = `7924d86621f60b09444feb11cbe3f28e26df2ea6`，同步于 2026-12-05。
+- 最近同步 merge commit：`2d27223a1611f79beb0a65492fcb829ff62b00a3`，同步于 2026-12-05。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,13 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-05 · `upstream/main` `7924d866` / `0.19.1`
+
+- 合入 `37c5f745` 之后的 87 个提交并升级至 `0.19.1`。上游新增插件 AgentChat、作者定义的面板参数和身份、Composer Pill、Panel/Screen 导航、PluginTab 标题、实时 daemon 密码管理、桌面插件 Helper 权限和多项 CLI、终端、Provider 与连接修复。
+- 保留 fork 的 Review 文档分享、引用插入、状态摘要、Prompt Library、用量账本、旧 Host 兼容、完整 Composer 历史和桌面音频签名权限。冲突处接入上游 AgentComposer 分层、文件面板挂载键、Host 认证状态比较、SQLite 队列回合收尾及 Codex unattended 配置，同时保留 fork 的运行时行为。
+- Server 13 个定向测试文件 1,110 项通过，App 12 个单测文件 209 项通过，9 项 Chromium 插件回归通过。构建依赖栈、全仓类型检查、Lint 和格式检查通过。静态 Review 覆盖不完整，已结合源码、Git 差异和定向测试核对。
+- 本轮范围为源码同步、验证和台账。未构建 DMG、Web + Server 包或 APK，未上传 OSS，未发送 Lark。合并在隔离工作区完成，主 daemon 监听 PID 为 `94722`，健康检查返回 HTTP 200。
 
 ### 2026-12-03 · `upstream/main` `37c5f745` / `0.19.0-beta.1`
 
