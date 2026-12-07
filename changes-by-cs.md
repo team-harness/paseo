@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `7924d86621f60b09444feb11cbe3f28e26df2ea6`，同步于 2026-12-05。
-- 最近同步 merge commit：`2d27223a1611f79beb0a65492fcb829ff62b00a3`，同步于 2026-12-05。
+- 最近同步基线：`upstream/main` = `becf09459737a086d8af4b8d5e6e009317ccb101`，同步于 2026-12-07。
+- 最近同步 merge commit：`e78d4c2ebf8d58a800166e8593553b631f80fc5f`，同步于 2026-12-07。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-07 · `upstream/main` `becf09459` / `0.19.3`
+
+- 合入 `7924d866` 之后的 118 个上游提交，解决 9 个文件的冲突。接入上游键盘作用域及组合键、KaTeX、Lucide 单图标导入和 Codex 导入设置。
+- 保留 Composer 选区引用、Threadshare 的 JSONC 配置读取、已有 Agent 的计划表单及 Codex 用量回合 ID。文件 Review 评论框迁到上游 `FormTextInput`，继续支持选区评论和汇总。
+- Server、CLI、Workflows、音频组件及桌面主进程编译通过。全仓类型检查、Lint 和格式检查通过。Server 693 项、Client 303 项、App 122 项定向测试通过。Chromium 7 项通过，覆盖 Composer 历史和引用、文件 Review、已有 Agent 的计划编辑及组合键。
+- 静态审查覆盖有限，结合 Git 差异、源码和相关测试复核。上游的 `react-native-paste-input` 补丁原样保留，它包含 6 处触发 Git 空白检查的行，其余改动通过空白检查。
+- 本轮在隔离工作区完成源码同步和验证。按本轮范围跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-05 · `upstream/main` `7924d866` / `0.19.1`
 
