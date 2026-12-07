@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
-import {
-  Bot,
-  ChevronRight,
-  Copy,
-  MessageSquareText,
-  Plus,
-  Send,
-  Trash2,
-} from "lucide-react-native";
+import Bot from "lucide-react-native/icons/bot";
+import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Copy from "lucide-react-native/icons/copy";
+import MessageSquareText from "lucide-react-native/icons/message-square-text";
+import Plus from "lucide-react-native/icons/plus";
+import Send from "lucide-react-native/icons/send";
+import Trash2 from "lucide-react-native/icons/trash";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import * as Clipboard from "expo-clipboard";

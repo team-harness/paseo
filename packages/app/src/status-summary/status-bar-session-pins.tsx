@@ -3,7 +3,8 @@ import { Pressable, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { usePathname } from "expo-router";
-import { ArrowUpRight, Pin } from "lucide-react-native";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
+import Pin from "lucide-react-native/icons/pin";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { SidebarWorkspaceRowContent } from "@/components/sidebar/sidebar-workspace-row-content";
 import {

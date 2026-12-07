@@ -8,7 +8,7 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import { MessageSquarePlus } from "lucide-react-native";
+import MessageSquarePlus from "lucide-react-native/icons/message-square-plus";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { getOverlayRoot, useGlobalOverlayLayer } from "@/lib/overlay-root";

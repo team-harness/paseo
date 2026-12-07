@@ -2,7 +2,8 @@ import { useCallback, useMemo, useState } from "react";
 import { Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import { FolderGit2, GitBranch } from "lucide-react-native";
+import FolderGit2 from "lucide-react-native/icons/folder-git-2";
+import GitBranch from "lucide-react-native/icons/git-branch";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import {
   DropdownMenu,

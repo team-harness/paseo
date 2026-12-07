@@ -10,7 +10,10 @@ import {
   type ReactNode,
 } from "react";
 import { Text, View } from "react-native";
-import { Bot, Brain, Folder, GitBranch } from "lucide-react-native";
+import Bot from "lucide-react-native/icons/bot";
+import Brain from "lucide-react-native/icons/brain";
+import Folder from "lucide-react-native/icons/folder";
+import GitBranch from "lucide-react-native/icons/git-branch";
 import { StyleSheet } from "react-native-unistyles";
 import type { AgentProvider } from "@getpaseo/protocol/agent-types";
 import type { ScheduleCadence, ScheduleSummary } from "@getpaseo/protocol/schedule/types";

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { MessageSquarePlus } from "lucide-react-native";
+import MessageSquarePlus from "lucide-react-native/icons/message-square-plus";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { ReviewCommentComposerSheet } from "./comment-composer-sheet";

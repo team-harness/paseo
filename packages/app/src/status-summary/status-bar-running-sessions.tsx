@@ -4,18 +4,16 @@ import { Pressable, Text, View, type TextStyle } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { usePathname } from "expo-router";
-import {
-  ArrowUpRight,
-  BriefcaseBusiness,
-  CheckCircle2,
-  CirclePlay,
-  CircleX,
-  Pin,
-  PinOff,
-  RefreshCw,
-  ShieldQuestion,
-  TriangleAlert,
-} from "lucide-react-native";
+import ArrowUpRight from "lucide-react-native/icons/arrow-up-right";
+import BriefcaseBusiness from "lucide-react-native/icons/briefcase-business";
+import CheckCircle2 from "lucide-react-native/icons/circle-check";
+import CirclePlay from "lucide-react-native/icons/circle-play";
+import CircleX from "lucide-react-native/icons/circle-x";
+import Pin from "lucide-react-native/icons/pin";
+import PinOff from "lucide-react-native/icons/pin-off";
+import RefreshCw from "lucide-react-native/icons/refresh-cw";
+import ShieldQuestion from "lucide-react-native/icons/shield-question-mark";
+import TriangleAlert from "lucide-react-native/icons/triangle-alert";
 import type { StatusAgentSnapshot } from "@getpaseo/protocol/messages";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import {

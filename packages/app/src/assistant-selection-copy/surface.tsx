@@ -1,6 +1,6 @@
 import { useCallback, type ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
-import { Quote } from "lucide-react-native";
+import Quote from "lucide-react-native/icons/quote";
 import { useTranslation } from "react-i18next";
 import { NativeTextSelectionActionSurface } from "@/native-text-selection/action-surface";
 

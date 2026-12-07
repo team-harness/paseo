@@ -2,12 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import {
-  AdaptiveModalSheet,
-  AdaptiveTextInput,
-  type SheetHeader,
-} from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
+import { FormTextInput } from "@/components/ui/form-field";
 import type { ReviewTextSelection } from "./workspace-comments";
 
 export function ReviewCommentComposerSheet({
@@ -83,16 +80,15 @@ export function ReviewCommentComposerSheet({
             {selection?.quote}
           </Text>
         </View>
-        <AdaptiveTextInput
+        <FormTextInput
           multiline
+          numberOfLines={5}
           autoFocus
           initialValue=""
           resetKey={visible ? selection?.quote : "closed"}
           onChangeText={setBody}
           placeholder={t("review.comment.placeholder")}
           accessibilityLabel={t("review.comment.label")}
-          style={styles.input}
-          textAlignVertical="top"
           testID="selection-review-input"
         />
       </View>
@@ -130,15 +126,5 @@ const styles = StyleSheet.create((theme) => ({
     color: theme.colors.foregroundMuted,
     fontSize: theme.fontSize.sm,
     lineHeight: theme.fontSize.sm * 1.45,
-  },
-  input: {
-    minHeight: 128,
-    borderWidth: theme.borderWidth[1],
-    borderColor: theme.colors.border,
-    borderRadius: theme.borderRadius.md,
-    backgroundColor: theme.colors.surface0,
-    paddingHorizontal: theme.spacing[3],
-    paddingVertical: theme.spacing[3],
-    fontSize: theme.fontSize.sm,
   },
 }));

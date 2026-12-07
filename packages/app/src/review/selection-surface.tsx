@@ -1,5 +1,5 @@
 import { useCallback, useState, type ReactNode } from "react";
-import { MessageSquarePlus } from "lucide-react-native";
+import MessageSquarePlus from "lucide-react-native/icons/message-square-plus";
 import { useTranslation } from "react-i18next";
 import { NativeTextSelectionActionSurface } from "@/native-text-selection/action-surface";
 import { canUseNativeTextSelection } from "@/native-text-selection/native-module";

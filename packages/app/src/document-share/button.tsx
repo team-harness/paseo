@@ -1,7 +1,7 @@
 import React, { useCallback, useRef, useState } from "react";
 import { Text } from "react-native";
 import * as Clipboard from "expo-clipboard";
-import { Share2 } from "lucide-react-native";
+import Share2 from "lucide-react-native/icons/share-2";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/contexts/toast-context";
