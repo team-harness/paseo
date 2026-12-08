@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `becf09459737a086d8af4b8d5e6e009317ccb101`，同步于 2026-12-07。
-- 最近同步 merge commit：`e78d4c2ebf8d58a800166e8593553b631f80fc5f`，同步于 2026-12-07。
+- 最近同步基线：`upstream/main` = `61080a014ff8b5bc25030aa529f7b288106bb873`，同步于 2026-12-08。
+- 最近同步 merge commit：`0a5b1175360d19327ceda007c8dd036bb86c7cc4`，同步于 2026-12-08。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-08 · `upstream/main` `61080a014` / `0.20.1`
+
+- 合入 `becf09459` 之后的 45 个上游提交。接入 Changes Diff 卸载与滚动恢复、GPUI 渲染优化、侧栏交互、导入会话分页、闰日计划与 Codex 模型推理档位修复。
+- Changes 继续使用 fork 的 File/Changes Review 汇总和固定 Agent 增量投递，合并冲突处保留上游的 Diff 滚动恢复。保留 fork 的已有 Agent 计划表单、Codex 用量记账与状态栏。
+- Server、CLI、Workflows、音频模块和桌面主进程编译通过。全仓类型检查、Lint、格式检查和 Git 空白检查通过。Server 787 项通过、4 项跳过，App 303 项单测和 29 项 Chromium 组件测试通过，CLI 47 项通过。Chromium 9 项端到端用例通过。
+- Tooltip 浏览器用例的滚动距离触发了视口边缘限制。调整该用例的距离后，定位与裁切断言通过。静态审查覆盖有限，结合 Git 差异、源码和定向测试复核 Changes 行为。
+- 本轮范围为源码同步、验证和台账，跳过安装包构建、OSS 上传与 Lark 通知。
 
 ### 2026-12-07 · `upstream/main` `becf09459` / `0.19.3`
 
