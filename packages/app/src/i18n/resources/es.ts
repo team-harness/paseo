@@ -1662,6 +1662,8 @@ export const es: TranslationResources = {
         select: "Seleccionar",
         archive: "Archivo",
         archiveWorkspace: "Archivar espacio de trabajo",
+        markAsRead: "Marcar como leído",
+        markAsUnread: "Marcar como no leído",
         hideFromSidebar: "Ocultar de la barra lateral",
         archiving: "Archivando...",
         hiding: "Ocultación...",
@@ -2924,6 +2926,7 @@ export const es: TranslationResources = {
     },
     backToWorkspace: "Atrás",
     addHost: "Agregar anfitrión",
+    manageHosts: "Administrar anfitriones",
     enableBuiltInDaemon: "Activar el demonio integrado",
     projects: "Proyectos",
     projectList: {

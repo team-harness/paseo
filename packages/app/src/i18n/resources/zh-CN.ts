@@ -1608,6 +1608,8 @@ export const zhCN: TranslationResources = {
         select: "选择",
         archive: "归档",
         archiveWorkspace: "归档工作区",
+        markAsRead: "标记为已读",
+        markAsUnread: "标记为未读",
         hideFromSidebar: "从侧边栏隐藏",
         archiving: "正在归档...",
         hiding: "正在隐藏...",
@@ -2827,6 +2829,7 @@ export const zhCN: TranslationResources = {
     },
     backToWorkspace: "返回",
     addHost: "添加主机",
+    manageHosts: "管理主机",
     enableBuiltInDaemon: "启用内置 daemon",
     projects: "项目",
     projectList: {
