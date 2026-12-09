@@ -28,8 +28,19 @@ import { expectWorkspaceHeader, waitForSidebarHydration } from "../support/helpe
 import { getVisibleWorkspaceAgentTabIds } from "../support/helpers/workspace-tabs";
 
 type NewWorkspaceDaemonClient = Awaited<ReturnType<typeof connectNewWorkspaceDaemonClient>>;
-type WorkspaceIndicator = "attention" | "done" | "failed" | "loading" | "needs_input" | "running";
-type SidebarStatusVisual = "done-dot" | "loading-spinner" | "synced-loader";
+type WorkspaceIndicator =
+  | "attention"
+  | "done"
+  | "failed"
+  | "loading"
+  | "needs_input"
+  | "running"
+  | "waiting";
+const sidebarStatusVisuals = {
+  "done-dot": "sidebar-status-visual-done-dot",
+  "running-ring": "status-ring",
+} as const;
+type SidebarStatusVisual = keyof typeof sidebarStatusVisuals;
 
 interface CreatedAgentAssertion {
   workspaceId: string;
@@ -128,6 +139,7 @@ async function expectWorkspaceRowHasOnlyIndicator(
     "loading",
     "needs_input",
     "running",
+    "waiting",
   ] satisfies WorkspaceIndicator[]) {
     const locator = row.locator(`[data-testid="workspace-status-indicator-${indicator}"]`);
     if (indicator === input.indicator) {
@@ -159,15 +171,11 @@ async function expectWorkspaceRowStatusVisual(
 ) {
   const row = page.getByTestId(input.rowTestId);
   await expect(row).toBeVisible({ timeout: 30_000 });
-  await expect(row.getByRole("status", { name: input.accessibilityLabel })).toBeVisible({
+  await expect(row.getByRole("status", { name: input.accessibilityLabel }).first()).toBeVisible({
     timeout: 30_000,
   });
-  for (const visual of [
-    "done-dot",
-    "loading-spinner",
-    "synced-loader",
-  ] satisfies SidebarStatusVisual[]) {
-    const locator = row.getByTestId(`sidebar-status-visual-${visual}`);
+  for (const [visual, testId] of Object.entries(sidebarStatusVisuals)) {
+    const locator = row.getByTestId(testId);
     if (visual === input.visual) {
       await expect(locator).toBeVisible({ timeout: 30_000 });
     } else {
@@ -381,7 +389,7 @@ test.describe("Workspace model regressions", () => {
       await expectWorkspaceRowStatusVisual(page, {
         rowTestId: firstRowTestId,
         accessibilityLabel: "Working",
-        visual: "synced-loader",
+        visual: "running-ring",
       });
       await expectWorkspaceRowHasOnlyIndicator(page, {
         rowTestId: secondRowTestId,
@@ -433,7 +441,7 @@ test.describe("Workspace model regressions", () => {
       await expectWorkspaceRowStatusVisual(page, {
         rowTestId: firstRowTestId,
         accessibilityLabel: "Working",
-        visual: "synced-loader",
+        visual: "running-ring",
       });
       await expectWorkspaceRowHasOnlyIndicator(page, {
         rowTestId: secondRowTestId,
@@ -478,7 +486,7 @@ test.describe("Workspace model regressions", () => {
       await expectWorkspaceRowStatusVisual(page, {
         rowTestId: firstRowTestId,
         accessibilityLabel: "Working",
-        visual: "synced-loader",
+        visual: "running-ring",
       });
       await expectWorkspaceRowStatusVisual(page, {
         rowTestId: secondRowTestId,
@@ -495,9 +503,7 @@ test.describe("Workspace model regressions", () => {
     }
   });
 
-  test("archiving uses a spinner instead of the running loader in both sidebar groupings", async ({
-    page,
-  }) => {
+  test("archiving shows a trailing spinner in both sidebar groupings", async ({ page }) => {
     const serverId = getServerId();
     const seeded = await seedWorkspace({ repoPrefix: "workspace-archiving-indicator-" });
     const archiveDelay = await delayBrowserWorkspaceRemovalAfterArchiving(page, seeded.workspaceId);
@@ -510,23 +516,17 @@ test.describe("Workspace model regressions", () => {
       await archiveDelay.archive();
       await archiveDelay.waitForArchivingUpsert();
 
-      await expectWorkspaceRowHasOnlyIndicator(page, {
-        rowTestId,
-        indicator: "loading",
-      });
-      await expectWorkspaceRowStatusVisual(page, {
-        rowTestId,
-        accessibilityLabel: "Archiving...",
-        visual: "loading-spinner",
-      });
+      const row = page.getByTestId(rowTestId);
+      const spinner = row
+        .getByTestId("workspace-archive-pending-indicator")
+        .getByRole("progressbar", { name: "Archiving..." });
+      await expect(spinner).toBeVisible();
+      await expect(row.getByTestId("status-ring")).toHaveCount(0);
 
       await switchSidebarToStatusGrouping(page);
       await expectWorkspaceRowInStatusBucket(page, { rowTestId, bucket: "done" });
-      await expectWorkspaceRowStatusVisual(page, {
-        rowTestId,
-        accessibilityLabel: "Archiving...",
-        visual: "loading-spinner",
-      });
+      await expect(spinner).toBeVisible();
+      await expect(row.getByTestId("status-ring")).toHaveCount(0);
 
       await archiveDelay.waitForDelayedRemoval();
       archiveDelay.release();

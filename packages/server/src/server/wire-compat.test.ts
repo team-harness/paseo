@@ -106,7 +106,7 @@ class InMemoryAgentManager {
       pendingPermissions: new Map(),
       bufferedPermissionResolutions: new Map(),
       inFlightPermissionResponses: new Set(),
-      pendingReplacement: false,
+      pendingTurnClaim: null,
       persistence: null,
       lastUsage: undefined,
       lastError: undefined,
@@ -122,6 +122,10 @@ class InMemoryAgentManager {
 
   getAgentBackgroundWorkSummary() {
     return undefined;
+  }
+
+  getAgentWaitingOn() {
+    return 0;
   }
 
   fetchTimeline(_agentId: string, options?: AgentTimelineFetchOptions) {

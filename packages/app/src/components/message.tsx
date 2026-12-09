@@ -55,6 +55,7 @@ import type {
   AgentProvider,
   ProviderSwitchContextSummary,
   ToolCallDetail,
+  McpToolIdentity,
 } from "@getpaseo/protocol/agent-types";
 import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import ArrowRightLeft from "lucide-react-native/icons/arrow-right-left";
@@ -2092,6 +2093,7 @@ function areExpandableBadgePropsEqual(previous: ExpandableBadgeProps, next: Expa
 interface ToolCallProps {
   serverId?: string;
   toolName: string;
+  mcp?: McpToolIdentity;
   args?: unknown;
   result?: unknown;
   error?: unknown;
@@ -2114,6 +2116,7 @@ interface ToolCallProps {
 export const ToolCall = memo(function ToolCall({
   serverId,
   toolName,
+  mcp,
   args,
   result,
   error,
@@ -2156,11 +2159,17 @@ export const ToolCall = memo(function ToolCall({
     return undefined;
   }, [detail, args, result]);
 
-  const targetAgentTitle = useTargetAgentTitle({ serverId, toolName, detail: effectiveDetail });
+  const targetAgentTitle = useTargetAgentTitle({
+    serverId,
+    toolName,
+    mcp,
+    detail: effectiveDetail,
+  });
   const presentation = useMemo(
     () =>
       buildToolCallPresentation({
         toolName,
+        mcp,
         status,
         error: error ?? null,
         detail: effectiveDetail,
@@ -2169,7 +2178,7 @@ export const ToolCall = memo(function ToolCall({
         targetAgentTitle,
         resolveIcon: resolveToolCallIcon,
       }),
-    [toolName, status, error, effectiveDetail, metadata, cwd, targetAgentTitle],
+    [toolName, mcp, status, error, effectiveDetail, metadata, cwd, targetAgentTitle],
   );
   const handleOpenFile = useMemo(() => {
     const openFilePath = presentation.openFilePath;
@@ -2183,6 +2192,7 @@ export const ToolCall = memo(function ToolCall({
     if (!shouldRenderInline) {
       openToolCall({
         toolName,
+        mcp,
         displayName: presentation.displayName,
         summary: presentation.summary,
         detail: presentation.detail,
@@ -2199,6 +2209,7 @@ export const ToolCall = memo(function ToolCall({
     toggleExpanded,
     openToolCall,
     toolName,
+    mcp,
     presentation.detail,
     presentation.displayName,
     presentation.summary,
@@ -2233,6 +2244,7 @@ export const ToolCall = memo(function ToolCall({
     return (
       <ToolCallDetailsContent
         toolName={toolName}
+        mcp={mcp}
         detail={presentation.detail}
         errorText={presentation.errorText}
         maxHeight={maxDetailHeight}
@@ -2242,6 +2254,7 @@ export const ToolCall = memo(function ToolCall({
   }, [
     shouldRenderInline,
     toolName,
+    mcp,
     presentation.detail,
     presentation.errorText,
     presentation.isLoadingDetails,
@@ -2279,6 +2292,7 @@ export const ToolCall = memo(function ToolCall({
 
 function areToolCallPropsEqual(previous: ToolCallProps, next: ToolCallProps) {
   if (previous.toolName !== next.toolName) return false;
+  if (previous.mcp !== next.mcp) return false;
   if (previous.serverId !== next.serverId) return false;
   if (previous.args !== next.args) return false;
   if (previous.result !== next.result) return false;

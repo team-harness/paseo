@@ -5,7 +5,11 @@ import { seedWorkspace, type SeededWorkspace } from "../support/helpers/seed-cli
 import { seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import { getServerId } from "../support/helpers/server-id";
 import { projectEquivalenceViewKey } from "../support/helpers/project-view-key";
-import { selectSidebarStatusGrouping } from "../support/helpers/sidebar";
+import {
+  closeSidebarDisplayPreferences,
+  openSidebarDisplayPage,
+  selectSidebarStatusGrouping,
+} from "../support/helpers/sidebar";
 import { waitForSidebarHydration } from "../support/helpers/workspace-ui";
 
 // Model B sidebar shape: every project — git or non-git, single- or
@@ -106,7 +110,10 @@ test.describe("Model B sidebar shape", () => {
 
       // The deepest level inside the sidebar is the workspace row: no tab,
       // agent, or terminal element appears as a sidebar descendant.
-      const sidebar = page.getByTestId("sidebar-sessions").filter({ visible: true }).first();
+      const sidebar = page
+        .getByTestId("sidebar-project-workspace-list-scroll")
+        .filter({ visible: true })
+        .first();
       await expect(workspaceRow(page, mock.workspaceId).first()).toBeVisible({ timeout: 30_000 });
       await expect(sidebar.locator('[data-testid^="workspace-tab-"]')).toHaveCount(0);
       await expect(sidebar.locator('[data-testid^="sidebar-agent-row-"]')).toHaveCount(0);
@@ -141,7 +148,14 @@ test.describe("Model B sidebar shape", () => {
       await page.getByTestId("sidebar-display-title-source").click();
       await page.getByTestId("sidebar-workspace-title-source-branch").click();
 
-      const sidebar = page.getByTestId("sidebar-sessions").filter({ visible: true }).first();
+      await openSidebarDisplayPage(page, "sidebar-display-show");
+      await page.getByTestId("sidebar-row-item-project").click();
+      await closeSidebarDisplayPreferences(page);
+
+      const sidebar = page
+        .getByTestId("sidebar-status-list-scroll")
+        .filter({ visible: true })
+        .first();
 
       // The idle workspace lands in the Done bucket; the busy mock-agent workspace
       // lands in the Working bucket. Each workspace is bucketed independently.

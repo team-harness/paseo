@@ -223,6 +223,7 @@ export async function fetchAgentHistoryBatch(input: {
 
 export function useAgentHistory(options: {
   serverId?: string | null;
+  /** Restrict an all-hosts query to these hosts. */
   serverIds?: readonly string[];
   enabled?: boolean;
   search?: string;
