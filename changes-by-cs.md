@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `61080a014ff8b5bc25030aa529f7b288106bb873`，同步于 2026-12-08。
-- 最近同步 merge commit：`0a5b1175360d19327ceda007c8dd036bb86c7cc4`，同步于 2026-12-08。
+- 最近同步基线：`upstream/main` = `10865fa31a746c934975bdaec0712e535c2c1b33`，同步于 2026-12-09。
+- 最近同步 merge commit：`c347775f7754a29c28d7a58bafd2c0ce5d63d189`，同步于 2026-12-09。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-09 · `upstream/main` `10865fa31` / `0.20.2`
+
+- 合入 `61080a014` 之后的 53 个上游提交，解决 9 个文件的冲突。接入侧栏等待态和归档工作区、队列发送优化、Changes 提交历史滚动及按 Agent 隔离的 MCP 鉴权。
+- 保留 fork 的用量账本、状态栏历史多 Host 筛选、File/Changes Review 汇总和工作区标题偏好。状态分组和置顶工作区继续支持通过显示偏好展示项目名。
+- Server、CLI、Workflows、音频组件和桌面主进程编译通过。全仓类型检查、Lint 和格式检查通过。Server 729 项、App 90 项定向测试通过。7 项 Chromium 端到端用例通过，覆盖侧栏状态与置顶、归档进度指示器、状态栏导航和文件 Review。更新了侧栏测试对当前显示偏好、运行环和归档进度的断言。
+- 静态索引后端失败，通过 Git 差异、源码和定向测试复核。上游 Unistyles 补丁原样保留，其中两处补丁上下文行触发 Git 空白检查，其余改动通过。
+- 本轮在隔离工作区同步、验证和提交源码，跳过安装包构建、OSS 上传及 Lark 通知。
 
 ### 2026-12-08 · `upstream/main` `61080a014` / `0.20.1`
 
