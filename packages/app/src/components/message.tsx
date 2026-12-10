@@ -1200,6 +1200,8 @@ export const AssistantMessage = memo(function AssistantMessage({
         client={client}
         workspaceRoot={workspaceRoot}
         serverId={serverId}
+        occurrenceKey={occurrenceKey}
+        itemTimestampMs={phase === "complete" ? timestamp : undefined}
       />
       {showTimestamp ? (
         <Text testID="assistant-message-timestamp" style={assistantMessageStylesheet.timestampText}>
