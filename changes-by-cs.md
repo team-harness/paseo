@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `10865fa31a746c934975bdaec0712e535c2c1b33`，同步于 2026-12-09。
-- 最近同步 merge commit：`c347775f7754a29c28d7a58bafd2c0ce5d63d189`，同步于 2026-12-09。
+- 最近同步基线：`upstream/main` = `83829ce2008f39aafc887a37a3c9624440a17dc0`，同步于 2026-12-10。
+- 最近同步 merge commit：`47390869f3b37119a5fa571070b14189ef001ad7`，同步于 2026-12-10。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-10 · `upstream/main` `83829ce20` / `0.20.3`
+
+- 合入 `10865fa31` 之后的 20 个上游提交。接入 Agent 心跳列表与侧栏计数、Android 聊天图片加载优化、上传帧和落盘校验、带空格路径的文件链接及桌面启动目录恢复。
+- Assistant 消息组件接入上游的图片缓存参数，保留 fork 的时间显示和选区引用。上游心跳入口复用计划数据，fork 的已有 Agent 计划创建与编辑表单继续保留。
+- Server、CLI、Workflows、音频组件和桌面主进程编译通过。全仓类型检查、Lint、格式检查及 Git 空白检查通过。Server 690 项通过、4 项跳过，Client 321 项、App 164 项通过。Chromium 5 项通过，覆盖心跳、启动目录和 Assistant 引用。
+- Assistant 时间戳用例在本轮和 12 月 9 日基线 `d6f13577d` 均失败。两次都显示独立时间，而用例要求段末括号时间。静态审查覆盖有限，结合 Git 差异、源码和定向测试复核。
+- 本轮在隔离工作区同步和验证源码，跳过安装包构建、OSS 上传及 Lark 通知。
 
 ### 2026-12-09 · `upstream/main` `10865fa31` / `0.20.2`
 
