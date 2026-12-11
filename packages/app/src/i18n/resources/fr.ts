@@ -99,6 +99,7 @@ export const fr: TranslationResources = {
       workspacePlaceholder: "Rechercher des espaces de travail…",
       actionPlaceholder: "Rechercher des actions…",
       searchingFiles: "Recherche de fichiers…",
+      clearSearch: "Effacer la recherche",
       noMatches: "Aucun résultat",
       actions: "Actions",
       agent: "Agent",
@@ -1545,8 +1546,6 @@ export const fr: TranslationResources = {
     },
     filterEmpty: {
       title: "Aucun espace de travail ne correspond",
-      description:
-        "Modifiez ou effacez les filtres de la barre latérale pour afficher les espaces de travail.",
       clear: "Effacer les filtres",
     },
     archived: {
@@ -1557,6 +1556,9 @@ export const fr: TranslationResources = {
     },
     pinned: {
       title: "Épinglés",
+    },
+    plugins: {
+      title: "Plugins",
     },
     host: {
       noHost: "Aucun hôte",
@@ -1569,6 +1571,7 @@ export const fr: TranslationResources = {
       hosts: "Hôtes",
       settings: "Paramètres",
       closeSidebar: "Fermer la barre latérale",
+      more: "Plus",
       moreActions: "Plus d’actions",
     },
     footer: {
@@ -1620,7 +1623,8 @@ export const fr: TranslationResources = {
       },
       empty: {
         title: "Aucun projet pour l’instant",
-        description: "Ajoutez un projet pour commencer",
+        addProjectDescription: "Ouvrir un dossier ou dépôt",
+        importSessionDescription: "Reprendre une session d’agent passée",
       },
     },
     workspace: {
@@ -1968,26 +1972,6 @@ export const fr: TranslationResources = {
       loading: "Chargement des journaux du daemon…",
       unavailable: "Aucun journal du daemon disponible.",
       loadFailed: "Impossible de charger les journaux du daemon : {{message}}",
-    },
-  },
-  openProject: {
-    tiles: {
-      addProject: {
-        title: "Ajouter un projet",
-        description: "Ouvrez un dossier sur votre machine",
-      },
-      importSession: {
-        title: "Importer une session",
-        description: "Ouvrez une session Claude Code, Codex ou autre lancée dans un terminal",
-      },
-      setupProviders: {
-        title: "Configurer les fournisseurs",
-        description: "Configurez Claude Code, Codex et plus encore",
-      },
-      pairDevice: {
-        title: "Associer un appareil",
-        description: "Connectez votre téléphone à ce daemon",
-      },
     },
   },
   projectPicker: {
@@ -3347,6 +3331,7 @@ export const fr: TranslationResources = {
           midnight: "Minuit",
           claude: "Claude",
           ghostty: "Ghostty",
+          nikus: "Nikus",
           pureBlack: "Noir pur",
           auto: "Système",
         },
@@ -3375,6 +3360,12 @@ export const fr: TranslationResources = {
           title: "Pied de page",
           description:
             "Choisissez les lignes affichées en bas de la barre latérale et leur ordre. « Ajouter un projet » et la rangée d’icônes restent toujours visibles",
+        },
+        plugins: {
+          title: "Plugins",
+        },
+        more: {
+          title: "Menu Plus",
         },
         moveUp: "Monter",
         moveDown: "Descendre",
@@ -4083,6 +4074,8 @@ export const fr: TranslationResources = {
         saving: "Enregistrement…",
         cancel: "Annuler",
       },
+      dangerZone: "Zone de danger",
+      removeHint: "Retire ce projet de Paseo sans supprimer les fichiers sur le disque",
     },
   },
   externalProtocolPrompt: {

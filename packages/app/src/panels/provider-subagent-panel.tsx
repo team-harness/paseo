@@ -54,11 +54,13 @@ function resolveChildTrackClearance(childCount: number, isCompact: boolean) {
 
 function ProviderSubagentChildTrack({
   serverId,
+  workspaceId,
   rows,
   onOpenProviderSubagent,
   sheetTabFor,
 }: {
   serverId: string;
+  workspaceId: string;
   rows: ReturnType<typeof useSubagentsForParent>;
   onOpenProviderSubagent: (parentAgentId: string, subagentId: string) => void;
   sheetTabFor: (row: SubagentRow) => SheetTab | null;
@@ -68,6 +70,7 @@ function ProviderSubagentChildTrack({
     <ComposerTrackBar>
       <SubagentsTrack
         serverId={serverId}
+        workspaceId={workspaceId}
         rows={rows}
         onOpenSubagent={NOOP_SUBAGENT}
         onOpenProviderSubagent={onOpenProviderSubagent}
@@ -284,6 +287,7 @@ function ProviderSubagentPanel() {
         />
         <ProviderSubagentChildTrack
           serverId={serverId}
+          workspaceId={workspaceId}
           rows={childRows}
           onOpenProviderSubagent={openProviderChild}
           sheetTabFor={sheetTabFor}
