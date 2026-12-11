@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `83829ce2008f39aafc887a37a3c9624440a17dc0`，同步于 2026-12-10。
-- 最近同步 merge commit：`47390869f3b37119a5fa571070b14189ef001ad7`，同步于 2026-12-10。
+- 最近同步基线：`upstream/main` = `4f65e6b3c57c133093860c21932c7a65a23e8007`，同步于 2026-12-11。
+- 最近同步 merge commit：`7c2485804bea4330f2ac3adf7a3554798bb1bf0a`，同步于 2026-12-11。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-11 · `upstream/main` `4f65e6b3c` / `0.20.3`
+
+- 合入 `83829ce20` 之后的 54 个上游提交，解决 5 个文件的冲突。接入响应式布局、新工作区直达入口、侧栏与插件贡献更新、服务端资源管理和会话导入修复。
+- 采用上游项目图标、工作区元数据布局与并行构建入口，保留 fork 的工作区标题偏好、项目名和状态标签、Web + Server 打包脚本，以及 Composer 与底部状态栏间距测试。
+- Server、CLI、Workflows、音频组件和桌面主进程编译通过。全仓类型检查、Lint、格式检查通过。Server 631 项、Client 309 项、App 98 项定向测试通过。Chromium 5 项组件测试、8 项端到端用例通过，覆盖侧栏、置顶、状态栏导航、新工作区入口、Composer 间距和文件 Review。
+- 静态审查覆盖有限，结合 Git 差异、源码和定向测试复核侧栏。上游 Draggable FlatList 和 Unistyles 补丁原样保留，三个补丁上下文行触发 Git 空白检查。其余改动通过检查。
+- 本轮范围为源码同步和验证。
 
 ### 2026-12-10 · `upstream/main` `83829ce20` / `0.20.3`
 
