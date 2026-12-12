@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `4f65e6b3c57c133093860c21932c7a65a23e8007`，同步于 2026-12-11。
-- 最近同步 merge commit：`7c2485804bea4330f2ac3adf7a3554798bb1bf0a`，同步于 2026-12-11。
+- 最近同步基线：`upstream/main` = `dca8a943f9af9fcdb9f759d789bbb983051e1070`，同步于 2026-12-12。
+- 最近同步 merge commit：`4ec26a6ae25752d85fddee642e5a9deb9b48320e`，同步于 2026-12-12。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-12 · `upstream/main` `dca8a943f` / `0.21.1`
+
+- 合入 `4f65e6b3c` 之后的 16 个提交，接入命令中心搜索、紧凑侧栏、Agent 回合与工具调用转场、图片缓存、本地认证和语音模式重载修复。
+- 保留 Threadshare 的 JSONC 脱敏和 Metro ESM 入口，按上游依赖策略锁定 `jsonc-parser` 为 `3.3.1`。将切换 Agent 时的展开状态清理移入上游的回合控制逻辑，保留 fork 的分享范围选择和其他既有能力。
+- `npm ci`、Server、CLI、Workflows、音频组件、桌面主进程构建和 Metro Web 导出通过。全仓类型检查、Lint、格式和 Git 空白检查通过。Server 852 项、App 单测 608 项、Chromium 组件测试 78 项、其他 workspace 412 项，共 1,950 项定向测试通过。
+- 使用 `flake.lock` 固定的 `prefetch-npm-deps` 更新 Nix 依赖哈希。静态审查覆盖有限，另用源码、Git 差异和定向测试复核合并点。
+- 本轮执行源码同步和验证，跳过安装包构建、OSS 上传与 Lark 通知。
 
 ### 2026-12-11 · `upstream/main` `4f65e6b3c` / `0.20.3`
 
