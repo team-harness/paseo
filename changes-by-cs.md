@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `dca8a943f9af9fcdb9f759d789bbb983051e1070`，同步于 2026-12-12。
-- 最近同步 merge commit：`4ec26a6ae25752d85fddee642e5a9deb9b48320e`，同步于 2026-12-12。
+- 最近同步基线：`upstream/main` = `c6aea72d0c16a4805ca9d343e8becf3db21b2472`，同步于 2026-12-13。
+- 最近同步 merge commit：`d1a3ca8a1a9c86515e4ea279bb32e714db2a0174`，同步于 2026-12-13。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-13 · `upstream/main` `c6aea72d0` / `0.21.1`
+
+- 合入 `dca8a943f` 之后的 42 个提交，接入命令中心的归档页、紧凑侧栏用量、新工作区创建状态、Composer 消息引导、子目录工作区的 Changes 操作，以及 Android 稳定性和语音识别修复。
+- Composer 接入上游的消息引导条件，继续使用 fork 的完整 Prompt 历史。文件选区 Review 弹窗使用上游的 `desktopHeight="auto"`。回合测试验证新增的完成时间戳占位和服务端确认后的行位置，紧凑状态栏测试等待工作区按钮可点击。
+- `npm ci`、Server、CLI、Workflows、音频组件、桌面主进程及 Metro Web 导出通过。全仓类型检查、Lint 和格式检查通过。定向验证通过 2,134 项，其中 Server 1,545 项、App 单测 348 项、Chromium 组件测试 157 项、协议 64 项、桌面 14 项及 Playwright 6 项。
+- 两项 macOS 签名权限断言在合并前的 `99e8a4497` 上也复现。Nix 依赖哈希按合并后的锁文件重算。上游 SVG 和 Unistyles 补丁有 56 行补丁上下文触发 Git 空白检查，其余改动通过。静态审查覆盖有限，合并点另经源码和定向测试复核。
+- 本轮范围为源码同步和验证，跳过安装包构建、OSS 上传与 Lark 通知。
 
 ### 2026-12-12 · `upstream/main` `dca8a943f` / `0.21.1`
 
