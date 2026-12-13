@@ -70,6 +70,7 @@ export function ReviewCommentComposerSheet({
       header={header}
       onClose={onClose}
       footer={footer}
+      desktopHeight="auto"
       scrollable={false}
       snapPoints={["45%", "70%"]}
       testID="selection-review-sheet"

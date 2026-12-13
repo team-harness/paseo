@@ -315,7 +315,7 @@ test.describe("status bar running sessions navigation", () => {
     await trigger.click();
     await expect(sheet).toBeVisible({ timeout: 10_000 });
     await page.getByTestId("status-bar-session-workspace-agent-attention-e2e").click({
-      force: true,
+      timeout: 10_000,
     });
     await expect(sheet).not.toBeVisible({ timeout: 10_000 });
     await expect(page).toHaveURL(new RegExp(`/h/${serverId}/workspace/[^/?]+$`), {

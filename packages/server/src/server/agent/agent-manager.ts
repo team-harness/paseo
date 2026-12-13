@@ -80,7 +80,7 @@ import {
 } from "./agent-sdk-types.js";
 import { buildArchivedAgentRecord, type ArchivedStoredAgentRecord } from "./agent-archive.js";
 import type { JsonValue, ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
-import { toStoredAgentRecord } from "./agent-projections.js";
+import { sessionCanSteer, toStoredAgentRecord } from "./agent-projections.js";
 import { sanitizeAgentMetrics, withModelMetric } from "./agent-metrics.js";
 import {
   applyProviderOptionsPatch,
@@ -191,6 +191,7 @@ const STORED_AGENT_CAPABILITIES: AgentCapabilityFlags = {
   supportsRewindConversation: false,
   supportsRewindFiles: false,
   supportsRewindBoth: false,
+  supportsActiveTurnSteering: false,
 };
 
 type TimeoutResult = "completed" | "timed_out";
@@ -1767,7 +1768,7 @@ export class AgentManager {
    * steerActiveTurn. A provider can still refuse one steer; the prompt then replaces the turn.
    */
   canSteer(agentId: string): boolean {
-    return Boolean(this.agents.get(agentId)?.session?.steerActiveTurn);
+    return sessionCanSteer(this.agents.get(agentId)?.session);
   }
 
   private reserveProviderSwitch(
@@ -7238,7 +7239,10 @@ export class AgentManager {
       owner: options?.owner,
       launchEnv: options?.launchEnv,
       session,
-      capabilities: session.capabilities,
+      capabilities: {
+        ...session.capabilities,
+        supportsActiveTurnSteering: sessionCanSteer(session),
+      },
       config,
       // What the session opened with. Provider defaults edited later reach it when it next opens.
       effectiveOptions,
@@ -8870,6 +8874,12 @@ export class AgentManager {
     finishedTurnId?: string,
   ): void {
     if (isDelegatedAgent(agent)) {
+      return;
+    }
+
+    // A handoff and the final reply can share one unread timestamp. Save the
+    // notification for the reply, without changing unread state or worker delivery.
+    if (reason === "finished" && (this.awaitedAgents?.awaitedCount(agent.id) ?? 0) > 0) {
       return;
     }
 
