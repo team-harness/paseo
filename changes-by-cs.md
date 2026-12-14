@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `c6aea72d0c16a4805ca9d343e8becf3db21b2472`，同步于 2026-12-13。
-- 最近同步 merge commit：`d1a3ca8a1a9c86515e4ea279bb32e714db2a0174`，同步于 2026-12-13。
+- 最近同步基线：`upstream/main` = `af682ea5afc1072516811c42aab84c50a1c8d274`，同步于 2026-12-14。
+- 最近同步 merge commit：`6673b80f60c5946e2d500879e6312e8c9018f746`，同步于 2026-12-14。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-14 · `upstream/main` `af682ea5a` / `0.21.3`
+
+- 合入 `c6aea72d0` 之后的 26 个提交，接入归档预览、关闭标签恢复、聊天回合折叠、后台阅读位置恢复、插件 AgentChat 模型同步和 Codex 会话导入修复。
+- 采用上游回合折叠状态，保留 Threadshare、完成回合时间戳和完整 Prompt 历史。浏览器用例分别验证返回工作区时保留阅读位置、切换同一工作区的聊天标签时跟随最新消息。紧凑布局的标签恢复测试复用共享的弹窗遮罩点击逻辑。
+- `npm ci`、Server、CLI、Workflows、音频组件、桌面主进程构建及 Metro Web 导出通过。全仓类型检查、Lint、格式和 Git 空白检查通过。定向测试通过 1,533 项，其中 Server 780 项、App 单测 290 项、Chromium 组件测试 79 项、Client、Protocol 与插件 373 项及 Playwright 11 项。服务端测试另有 4 项跳过。
+- 按合并后的锁文件重算 Nix 依赖哈希。静态索引失败，合并点经 Git 差异、源码和定向测试复核。
+- 本轮范围为源码同步和验证，跳过安装包构建、OSS 上传与 Lark 通知。
 
 ### 2026-12-13 · `upstream/main` `c6aea72d0` / `0.21.1`
 
