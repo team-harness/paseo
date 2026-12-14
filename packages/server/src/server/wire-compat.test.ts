@@ -142,6 +142,10 @@ class InMemoryAgentManager {
 }
 
 class EmptyAgentStorage {
+  onRecordChange() {
+    return () => {};
+  }
+
   async listActive() {
     return [];
   }
