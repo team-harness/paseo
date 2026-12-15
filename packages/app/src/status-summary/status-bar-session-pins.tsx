@@ -63,13 +63,19 @@ export function StatusBarSessionPinsTrigger({ serverId }: { serverId: string }) 
   const isCompact = useIsCompactFormFactor();
   const pathname = usePathname();
   const { t } = useTranslation();
-  const { projects, workspacePlacements } = useSidebarWorkspacesList();
+  const { projects, unownedWorkspaces, workspacePlacements } = useSidebarWorkspacesList();
   const workspaceEntriesByKey = useSidebarWorkspaceEntries(workspacePlacements);
-  const pinnedKeys = usePinnedSidebarKeys(projects);
+  const pinnedKeys = usePinnedSidebarKeys({ projects, unownedWorkspaces });
   const pinnedWorkspaceOrder = useSidebarOrderStore((state) => state.pinnedWorkspaceOrder);
   const { pinnedChats } = useMemo(
-    () => splitPinnedSidebarGroups({ projects, keys: pinnedKeys, pinnedWorkspaceOrder }),
-    [pinnedKeys, pinnedWorkspaceOrder, projects],
+    () =>
+      splitPinnedSidebarGroups({
+        projects,
+        unownedWorkspaces,
+        keys: pinnedKeys,
+        pinnedWorkspaceOrder,
+      }),
+    [pinnedKeys, pinnedWorkspaceOrder, projects, unownedWorkspaces],
   );
   const [open, setOpen] = useState(false);
   const sheetHeader = useMemo(() => ({ title: t("statusBar.pins.title") }), [t]);

@@ -1,4 +1,5 @@
 import { en, type TranslationResources } from "./en";
+import { mcpServer } from "./mcp-server";
 import { pluginSettings } from "./plugin-settings";
 
 export const zhCN: TranslationResources = {
@@ -1526,6 +1527,10 @@ export const zhCN: TranslationResources = {
     pinned: {
       title: "已置顶",
     },
+    noProject: {
+      title: "无项目",
+      createWorkspace: "新建无项目的 workspace",
+    },
     plugins: {
       title: "插件",
     },
@@ -1686,6 +1691,7 @@ export const zhCN: TranslationResources = {
       branch: "分支",
       baseNotApplicable: "不适用",
       host: "主机",
+      noProject: "无项目",
     },
     titlePlaceholder: "标题（可选）",
     errors: {
@@ -1697,6 +1703,7 @@ export const zhCN: TranslationResources = {
         "{{branch}} 已在项目目录中检出。选择“项目目录”以在其中工作，或从它创建新分支。",
       branchInWorktree:
         "{{branch}} 已在 {{path}} 中检出。在“已有 worktree”中选择该 worktree，或从它创建新分支。",
+      noProjectUnsupported: "更新 host 以新建无项目的 workspace。",
     },
     tooltips: {
       project: "Choose the project",
@@ -3196,9 +3203,17 @@ export const zhCN: TranslationResources = {
       versionDiffers: "版本与此设备不同",
       releaseChannel: {
         label: "发布通道",
-        description: "切换到 Beta 可更早获取更新并参与改进",
+        description: "main 有更改的日子会发布 Nightly 构建",
+        nightlyDescription: "在 main 有更改的日子构建，可能会出问题。",
+        leavingNightly: "在 Stable 追上之前，当前 Nightly 会保持安装",
         stable: "Stable",
-        beta: "Beta",
+        nightly: "Nightly",
+        reportIssue: "报告问题",
+        viewChanges: "查看更改",
+        confirmTitle: "切换到 Nightly？",
+        confirmMessage:
+          "main 有更改的日子会构建新的 Nightly，可能会出问题。如果你日常工作依赖 Paseo，请选择 Stable。",
+        confirmLabel: "使用 Nightly",
       },
       autoUpdate: {
         label: "自动更新",
@@ -3983,4 +3998,5 @@ export const zhCN: TranslationResources = {
       cancel: "取消",
     },
   },
+  mcpServer: mcpServer["zh-CN"],
 };
