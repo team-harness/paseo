@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `af682ea5afc1072516811c42aab84c50a1c8d274`，同步于 2026-12-14。
-- 最近同步 merge commit：`6673b80f60c5946e2d500879e6312e8c9018f746`，同步于 2026-12-14。
+- 最近同步基线：`upstream/main` = `135206674513b416d864c419e914adde7b7f3e3c`，同步于 2026-12-15。
+- 最近同步 merge commit：`0619139f30109fc60a0002d6afd7140add34f7d3`，同步于 2026-12-15。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,15 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-15 · `upstream/main` `135206674` / `0.21.4`
+
+- 合入 `af682ea5a` 之后的 30 个上游提交。接入无项目工作区、持久 Agent 订阅、外部 MCP 客户端连接、计划文件缓存及上游 Nightly 构建支持。
+- 保留 fork 的移动端发布标识、工作区标题偏好、Agent 用量账本和已有 Agent 计划目标。状态栏置顶改用支持无项目工作区的侧栏接口。
+- `npm ci`、Server、CLI、Workflows、音频组件、桌面主进程编译及 Metro Web 导出通过。全仓类型检查、Lint 和格式检查通过。定向验证通过 1,224 项，其中 Server 818 项、App 单测 190 项、Protocol 和 CLI 87 项、发布脚本 88 项、Chromium 组件 33 项、Playwright 8 项。Server 另有 4 项跳过。
+- Playwright 验证了无项目工作区的状态栏置顶和导航。新建用例使用平台对应的快捷键，重载后打开原 Agent 标签检查历史。MCP 用例等待 daemon 应用默认访问权限后再验证工具列表。
+- 按合并后的锁文件重算 Nix 依赖哈希。静态审查覆盖有限，结合 Git 差异、源码和定向测试复核。上游 `app-builder-lib` 补丁原样保留，其中一行补丁上下文触发 Git 空白检查，其余改动通过。
+- 本轮范围为源码同步和验证，跳过安装包构建、OSS 上传与 Lark 通知。
 
 ### 2026-12-14 · `upstream/main` `af682ea5a` / `0.21.3`
 
