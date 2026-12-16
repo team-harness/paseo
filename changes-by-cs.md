@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `135206674513b416d864c419e914adde7b7f3e3c`，同步于 2026-12-15。
-- 最近同步 merge commit：`0619139f30109fc60a0002d6afd7140add34f7d3`，同步于 2026-12-15。
+- 最近同步基线：`upstream/main` = `60526f7d0fdc4946425242a5a6e451bb84c37525`，同步于 2026-12-16。
+- 最近同步 merge commit：`c18220eed779b23cc57a9463372d4c3a9201213a`，同步于 2026-12-16。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-16 · `upstream/main` `60526f7d0` / `0.21.5`
+
+- 合入 `135206674` 之后的 31 个上游提交。接入统一侧栏工作区行、私有本机 IPC、localhost 网络认证、MCP 登录审批、插件 Agent 结构化输出、移动端 Nightly 和紧凑附件行。
+- 统一侧栏行继续显示脱离项目分组的项目名，保留工作区标题偏好和状态栏置顶。Composer 接入上游附件行，保留 fork 的完整消息历史、常用 Prompt 和选区引用。稳定版 Android、iOS 及 iOS Nightly 保留 `com.teamharness.paseo`，Android Nightly 使用独立的 `sh.paseo.nightly`。
+- `npm ci`、Server、CLI、Workflows、音频组件、桌面主进程编译及 Metro Web 导出通过。全仓类型检查、Lint、格式和 Git 空白检查通过。定向验证通过 1,354 项，其中 Server 959 项、App 单测 178 项、Client、Protocol 与 Desktop 47 项、发布脚本 118 项、Chromium 组件 45 项及 Playwright 7 项。另有 3 个 CLI IPC 与认证测试脚本通过，Server 有 5 项跳过。
+- 按合并后的锁文件重算 Nix 依赖哈希。静态索引失败，合并点通过 Git 差异、源码和定向测试复核。
+- 本轮执行源码同步和验证，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-15 · `upstream/main` `135206674` / `0.21.4`
 
