@@ -14,6 +14,7 @@ import { asInternals, createStub } from "./test-utils/class-mocks.js";
 import {
   asStatusSummaryService,
   createProviderSnapshotManagerStub,
+  createTestProjectConfigResources,
 } from "./test-utils/session-stubs.js";
 import {
   asUint8Array,
@@ -290,7 +291,11 @@ function createServer(options?: {
     "/tmp/paseo-test",
     createStub<DaemonConfigStore>(daemonConfigStore),
     null,
-    { allowedOrigins: new Set(), startPaused: options?.startPaused },
+    {
+      allowedOrigins: new Set(),
+      startPaused: options?.startPaused,
+      ...createTestProjectConfigResources(),
+    },
     createWorkspaceAutoNameStub(),
     createWorkspaceRuntimeStore(),
     options?.auth,
