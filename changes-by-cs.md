@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `60526f7d0fdc4946425242a5a6e451bb84c37525`，同步于 2026-12-16。
-- 最近同步 merge commit：`c18220eed779b23cc57a9463372d4c3a9201213a`，同步于 2026-12-16。
+- 最近同步基线：`upstream/main` = `c0282294d6d1ff04d98a81047d91fc5415b28e34`，同步于 2026-12-17。
+- 最近同步 merge commit：`e9e1dc132`，同步于 2026-12-17。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,15 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-17 · upstream/main c0282294d / 0.21.5
+
+- 合入 60526f7d0 之后的 62 个上游提交。接入 GitHub Enterprise 登录前置检查、结构化输出、工作区与标签生命周期优化、Claude 模型发现隔离、MCP 更新已关闭 Agent、Mermaid 和代码块复制修复、Codex/Pi/OpenCode 会话恢复改进，以及本机 IPC 和网络认证的后续修复。
+- 保留 fork 的生产移动端标识、完整 Composer 消息历史、选区引用、文档分享、usage ledger、计划任务已有 Agent 目标、Status Bar 和工作区项目名显示。Composer 与 Review Feedback 接入上游的 WorkspaceRef 归属，Codex 用量增量和模型价格计算继续保留。
+- npm ci、Server、CLI、Workflows、音频组件、桌面主进程编译、全仓类型检查、Lint、格式检查和 Metro Web 导出通过。定向验证通过 1,409 项，其中 Server 1,069 项、App 单测 168 项、Client、Protocol 与 Desktop 47 项、发布脚本 118 项及 Playwright 7 项。另有 3 个 CLI IPC/认证测试脚本通过，Server 有 1 项跳过。
+- Playwright 覆盖 Composer 消息历史、Explorer 关闭后的补全定位、MCP token 和 owner approval、无项目工作区侧栏。静态审查返回当前 Git 差异证据，覆盖有限，结合源码和定向测试复核。
+- 按合并后的锁文件重算 Nix 依赖哈希。上游 react-native-gesture-handler 补丁原样保留，其中补丁上下文行触发 Git 空白检查，其余改动通过。
+- 本轮执行源码同步和验证，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-16 · `upstream/main` `60526f7d0` / `0.21.5`
 
