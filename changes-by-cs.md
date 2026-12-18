@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `c0282294d6d1ff04d98a81047d91fc5415b28e34`，同步于 2026-12-17。
-- 最近同步 merge commit：`e9e1dc132`，同步于 2026-12-17。
+- 最近同步基线：`upstream/main` = `b56e33ce8a1b60c5b459f7e5f11d6c84df481fd7`，同步于 2026-12-18。
+- 最近同步 merge commit：`098076076648df9e7ba0bbb2f02c7a23b04f071d`，同步于 2026-12-18。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-18 · `upstream/main` `b56e33ce8` / `0.21.6`
+
+- 合入 `c0282294d` 之后的 89 个上游提交，采用活跃工作区 Git 观察、空闲工作区按需刷新、桌面私有本机 IPC、回合拆分、计划表单本地化和 Composer 文件引用撤销与重做。
+- 计划表单接入上游翻译，保留已有 Agent 的选择及编辑。Composer 继续从 Prompt Index 读取完整消息历史，保留上游文件引用撤销与重做。时间线接入上游回合拆分，保留已完成回复的时间戳。Status Bar 订阅和项目配置订阅各自在会话释放时清理。本轮未下线 fork 能力。
+- 依赖安装、Server、CLI、Workflows、音频组件、桌面主进程编译、全仓类型检查、Lint、格式、Git 空白检查和 Metro Web 导出通过。1,952 项定向验证通过，其中 Server 1,064 项、App 单测 353 项、Client、Protocol 与 CLI 393 项、桌面 112 项、Chromium 组件 22 项及 Playwright 8 项。Server 有 4 项跳过。
+- 桌面打包静态测试有一项 macOS 签名权限断言失败，在合并前的 fork 基线复现。代码审查工具返回 Git 差异，符号索引不可用，合并点另行核对源码并执行定向测试。使用 `flake.lock` 固定的工具重算 Nix 依赖哈希。
+- 本轮执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-17 · upstream/main c0282294d / 0.21.5
 
