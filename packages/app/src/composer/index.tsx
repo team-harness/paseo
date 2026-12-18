@@ -10,6 +10,7 @@ import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import type { ReplaceTextOptions } from "@/components/ui/text-input";
 import {
   beginStagedProviderSwitch,
   clearStagedProviderSwitch,
@@ -85,11 +86,7 @@ import {
 } from "@/composer/agent-controls";
 import { ContextWindowMeter } from "@/components/context-window-meter";
 import { useImageAttachmentPicker } from "@/hooks/use-image-attachment-picker";
-import {
-  selectAgentOptimisticSteerContext,
-  selectAgentTurnPresentation,
-  useSessionStore,
-} from "@/stores/session-store";
+import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-store";
 import { useAgentTimelinePromptIndex } from "@/timeline/use-agent-timeline-prompt-index";
 import { useFilePicker } from "@/hooks/use-file-picker";
 import { useFileDrop } from "@/components/file-drop/use-file-drop";
@@ -687,7 +684,13 @@ function ComposerAutocompleteBinding({
   ]);
   const selectOption = autocomplete.onSelectOption;
   const onSelect = useCallback(
-    (option: AutocompleteOption) => selectOption(option, inputRef.current?.getInputSnapshot()),
+    (option: AutocompleteOption) => {
+      const input = inputRef.current;
+      const snapshot = input?.getInputSnapshot();
+      // The clicked suggestion takes focus. Restore it before applying the edit.
+      input?.focus();
+      selectOption(option, snapshot);
+    },
     [selectOption, inputRef],
   );
   return (
@@ -1167,9 +1170,9 @@ function ComposerContentImpl({
   const isComposerLocked = resolveIsComposerLocked(submitBehavior, isSubmitLoading);
 
   const replaceUserInput = useCallback(
-    (text: string, selection?: { start: number; end: number }) => {
+    (text: string, selection?: { start: number; end: number }, options?: ReplaceTextOptions) => {
       if (messageInputRef.current) {
-        messageInputRef.current.replaceText(text, selection);
+        messageInputRef.current.replaceText(text, selection, options);
         return;
       }
       onChangeText(text);
@@ -1511,11 +1514,6 @@ function ComposerContentImpl({
             }
           },
           activeTurnBehavior,
-          ...selectAgentOptimisticSteerContext(
-            useSessionStore.getState().sessions[serverId],
-            targetAgentId,
-            activeTurnBehavior,
-          ),
         });
       } finally {
         if (stagedProviderSwitch) {
@@ -2286,7 +2284,8 @@ function ComposerContentImpl({
 
   const autocompleteConfiguration = useMemo(
     () => ({
-      setUserInput: replaceUserInput,
+      // A picked suggestion joins the editor's Undo history.
+      setUserInput: (text: string) => replaceUserInput(text, undefined, { undoable: true }),
       serverId,
       agentId,
       draft: commandDraft,
