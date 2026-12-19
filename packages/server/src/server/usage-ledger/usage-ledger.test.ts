@@ -1,7 +1,7 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "vitest";
+import { createTempDir } from "../../test-utils/temp-dir.js";
 import { createTestLogger } from "../../test-utils/test-logger.js";
 import {
   FileBackedUsageLedger,
@@ -83,14 +83,10 @@ test("does not backfill incomplete token data or double charge partially priced 
 async function withLedger<T>(
   testBody: (context: { ledger: FileBackedUsageLedger; paseoHome: string }) => Promise<T>,
 ): Promise<T> {
-  const paseoHome = await mkdtemp(path.join(tmpdir(), "usage-ledger-test-"));
+  const paseoHome = await createTempDir("usage-ledger-test-");
   const ledger = new FileBackedUsageLedger({ paseoHome, logger });
-  try {
-    await ledger.initialize();
-    return await testBody({ ledger, paseoHome });
-  } finally {
-    await rm(paseoHome, { recursive: true, force: true });
-  }
+  await ledger.initialize();
+  return testBody({ ledger, paseoHome });
 }
 
 function usageEvent(input: {

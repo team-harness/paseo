@@ -3,6 +3,7 @@ import { mkdtemp, writeFile, rm, readFile, lstat, utimes } from "node:fs/promise
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { expect, test } from "vitest";
+import { createTempDir } from "../../test-utils/temp-dir.js";
 import { listComparison, type Comparison } from "./git.js";
 
 test("working tree comparisons preserve staged deletions whose file remains on disk", async () => {
@@ -259,6 +260,45 @@ test("reads patches independently of repository color and prefix presentation se
   }
 });
 
+test("preserves blank context lines and highlighting when diff.suppressBlankEmpty is true", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "diff-suppress-blank-empty-"));
+  const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+  try {
+    git("init", "-b", "main");
+    git("config", "user.email", "test@example.com");
+    git("config", "user.name", "Test");
+    await writeFile(join(cwd, "app.ts"), "const a = 1;\n\nconst b = 2;\nconst c = 3;\n");
+    git("add", ".");
+    git("-c", "commit.gpgsign=false", "commit", "-m", "base");
+    git("config", "diff.suppressBlankEmpty", "true");
+    await writeFile(join(cwd, "app.ts"), "const a = 1;\n\nconst b = 99;\nconst c = 3;\n");
+
+    const comparison = await listComparison({
+      cwd,
+      base: { kind: "rev", rev: "HEAD" },
+      head: { kind: "worktree" },
+      highlight: true,
+    });
+    const record = await readBody(comparison);
+    expect(record.body.hunks).toHaveLength(1);
+    expect(record.body.hunks[0].lines.map(({ type, content }) => ({ type, content }))).toEqual([
+      { type: "header", content: "@@ -1,4 +1,4 @@" },
+      { type: "context", content: "const a = 1;" },
+      { type: "context", content: "" },
+      { type: "remove", content: "const b = 2;" },
+      { type: "add", content: "const b = 99;" },
+      { type: "context", content: "const c = 3;" },
+    ]);
+    const addedLine = record.body.hunks[0].lines.find(
+      (line) => line.type === "add" && line.content === "const b = 99;",
+    );
+    expect(addedLine?.runs?.length).toBeGreaterThan(0);
+    await comparison.close();
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
+
 test("merge-base index comparisons resolve against HEAD while reporting both endpoint SHAs", async () => {
   const cwd = await mkdtemp(join(tmpdir(), "diff-index-merge-base-"));
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -339,17 +379,13 @@ test.each(["worktree", "index", "rev"] as const)(
 test.skipIf(process.platform === "win32")(
   "comparison roots preserve trailing folder spaces",
   async () => {
-    const root = await mkdtemp(join(tmpdir(), "diff-space-"));
+    const root = await createTempDir("diff-space-");
     const cwd = join(root, "repo ");
     const { mkdir } = await import("node:fs/promises");
     await mkdir(cwd);
-    try {
-      execFileSync("git", ["init", "-b", "main"], { cwd });
-      const { worktreeRoot } = await import("./git.js");
-      expect(await worktreeRoot(cwd)).toBe(cwd);
-    } finally {
-      await rm(root, { recursive: true, force: true });
-    }
+    execFileSync("git", ["init", "-b", "main"], { cwd });
+    const { worktreeRoot } = await import("./git.js");
+    expect(await worktreeRoot(cwd)).toBe(cwd);
   },
 );
 

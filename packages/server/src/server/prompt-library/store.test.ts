@@ -1,7 +1,7 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { createTempDir, removeTempDir } from "../../test-utils/temp-dir.js";
 import {
   PromptLibraryCorruptDataError,
   PromptLibraryNotFoundError,
@@ -13,12 +13,12 @@ describe("PromptLibraryStore", () => {
   let filePath: string;
 
   beforeEach(async () => {
-    tempDir = await mkdtemp(join(tmpdir(), "prompt-library-store-"));
+    tempDir = await createTempDir("prompt-library-store-", { cleanup: "manual" });
     filePath = join(tempDir, "prompt-library.json");
   });
 
   afterEach(async () => {
-    await rm(tempDir, { recursive: true, force: true });
+    await removeTempDir(tempDir);
   });
 
   test("persists serialized create, update, delete, and clear mutations", async () => {

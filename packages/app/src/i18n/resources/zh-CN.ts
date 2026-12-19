@@ -621,6 +621,10 @@ export const zhCN: TranslationResources = {
       insertAndSend: "插入转写并发送",
       failed: "听写失败：{{error}}",
       failedRetry: "听写失败。点按重试。",
+      empty: {
+        noAudio: "未录到音频。是否有其他应用正在使用麦克风？",
+        noTranscript: "未返回转写文本。点按重试。",
+      },
     },
     question: {
       responseFailed: "未能发送你的回复，请重试。",
@@ -2596,6 +2600,7 @@ export const zhCN: TranslationResources = {
       both: "回退对话和文件",
     },
     errors: {
+      missingImages: "部分图片无法恢复。",
       failed: "回退 agent 失败",
     },
   },
@@ -2919,6 +2924,7 @@ export const zhCN: TranslationResources = {
   settings: {
     title: "设置",
     loading: "正在加载设置...",
+    loadFailed: "无法加载设置",
     groups: {
       app: "此设备",
       host: "主机",
@@ -3706,8 +3712,10 @@ export const zhCN: TranslationResources = {
         },
       },
       workspaces: {
+        archiveAfterMerge: en.settings.host.workspaces.archiveAfterMerge,
         unavailable: "连接到这个 Host 以管理 Workspace",
       },
+      terminalAgents: en.settings.host.terminalAgents,
       terminalProfiles: {
         unavailable: "Connect to this host to manage terminal profiles",
         sectionTitle: "Terminal profiles",

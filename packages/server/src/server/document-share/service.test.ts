@@ -1,26 +1,21 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, writeFile, symlink, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { symlink, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { afterEach, describe, expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
+import { createTempDir } from "../../test-utils/temp-dir.js";
 import { prepareDocumentShare, shareDocument } from "./service.js";
 
-const roots: string[] = [];
 const image = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z9sAAAAASUVORK5CYII=",
   "base64",
 );
 const hash = (value: string | Uint8Array) => createHash("sha256").update(value).digest("hex");
 async function fixture() {
-  const cwd = await mkdtemp(path.join(tmpdir(), "paseo-document-share-"));
-  roots.push(cwd);
+  const cwd = await createTempDir("paseo-document-share-");
   await writeFile(path.join(cwd, "review.md"), "old disk content");
   await writeFile(path.join(cwd, "image.png"), image);
   return { cwd, path: "review.md" };
 }
-afterEach(async () => {
-  await Promise.all(roots.splice(0).map((root) => rm(root, { recursive: true, force: true })));
-});
 
 describe("Threadshare document integration", () => {
   test.each([
