@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `b56e33ce8a1b60c5b459f7e5f11d6c84df481fd7`，同步于 2026-12-18。
-- 最近同步 merge commit：`098076076648df9e7ba0bbb2f02c7a23b04f071d`，同步于 2026-12-18。
+- 最近同步基线：`upstream/main` = `fe00556ec2580c8867b75d2cdb04514c8a90bfa4`，同步于 2026-12-19。
+- 最近同步 merge commit：`7a4ba59e893bdc3ec1fc1a2aabc21261e62db6ce`，同步于 2026-12-19。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-19 · `upstream/main` `fe00556ec` / `0.21.6`
+
+- 合入 `b56e33ce8` 之后的 98 个上游提交，采用标签页生命周期协调与子 Agent 归档、按需语法高亮、协议验证器精简、Codex 拒绝处理和听写重试。
+- 保留 fork 的文件 Review 行定位、Codex 用量计算、异步子 Agent 状态和移动端发布标识。三组 fork 测试接入上游临时目录辅助函数，Git 差异测试使用规范化的临时路径，移动端标签恢复测试等待菜单退场后再关闭标签切换面板。本轮未下线 fork 功能。
+- 依赖安装、Server、CLI、Workflows、音频组件、桌面主进程编译、全仓类型检查、Lint、格式、Git 空白检查和 Metro Web 导出通过。定向验证通过 2,173 项，包含 Server 1,142 项、App 单测 320 项、Client、Protocol 与 Relay 476 项、Chromium 组件 34 项、CLI 50 项、Desktop 24 项、发布脚本 118 项及 Playwright 9 项。11 项桌面测试因平台条件跳过。
+- 按合并后的锁文件重算 Nix 依赖哈希。代码审查的静态索引覆盖有限，结合 Git 差异、源码和定向测试核对合并点。
+- 本轮执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-18 · `upstream/main` `b56e33ce8` / `0.21.6`
 
