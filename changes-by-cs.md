@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `fe00556ec2580c8867b75d2cdb04514c8a90bfa4`，同步于 2026-12-19。
-- 最近同步 merge commit：`7a4ba59e893bdc3ec1fc1a2aabc21261e62db6ce`，同步于 2026-12-19。
+- 最近同步基线：`upstream/main` = `559468d0b954076de20269dec5c74daa9b56e553`，同步于 2026-12-20。
+- 最近同步 merge commit：`11562e8e9e0cfde413027c34051ebc7e94c926f5`，同步于 2026-12-20。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,15 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-20 · `upstream/main` `559468d0b` / `0.22.1`
+
+- 合入 `fe00556ec` 之后的 101 个上游提交，接入 Web 富文本 Composer、语法高亮更新、可选 Ghostty VT 引擎、工作区模型拆分，以及计划任务末次运行延长后的恢复修复。
+- 文件编辑和只读视图接入上游高亮，保留 fork 的 Review 选区和行定位。Composer 通过富文本编辑器接口保留选区引用、常用 Prompt 插入及 Prompt Index 完整历史。保留 Status Bar、Prompt Library、Codex 用量账本和移动端发布标识。Server 构建同时产出 Ghostty WASM 和 fork 模型定价许可文件。
+- 适配富文本浏览器测试的选区读取及平台快捷键，为桌面菜单测试补上 Electron 应用名。依赖安装、Server、CLI、Workflows、音频组件、桌面主进程编译、全仓类型检查、Lint、格式检查及 Metro Web 导出通过。
+- 1,859 项定向测试通过，包含 Server 662 项、Client、Protocol 与 Highlight 559 项、App 单测 294 项、Chromium 组件 117 项、CLI 107 项、Desktop 14 项、脚本 99 项及 Playwright 7 项。另有 1 项桌面测试因平台条件跳过。
+- 按合并后的锁文件重算 Nix 依赖哈希。静态审查覆盖有限，已核对合并点的源码差异和定向测试。Git 空白检查报告上游生成文件及高亮依赖补丁中的原有空白，相关文件与上游一致，其余改动通过。
+- 本轮执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-19 · `upstream/main` `fe00556ec` / `0.21.6`
 
