@@ -2,43 +2,17 @@ import type { Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
 import {
   composerLocator,
-  expectComposerDraft,
+  expectComposerDraftSelection,
+  expectComposerFocused,
+  expectComposerText,
   expectComposerVisible,
 } from "../support/helpers/composer";
 import { clickNewChat } from "../support/helpers/launcher";
 
 const PROMPT_LIBRARY_STORAGE_KEY = "@paseo:prompt-library";
 
-function readTextareaSelection(element: Element): [number | null, number | null] {
-  const textarea = element as HTMLTextAreaElement;
-  return [textarea.selectionStart, textarea.selectionEnd];
-}
-
-function readTextareaFocusState(element: Element): {
-  start: number | null;
-  end: number | null;
-  focused: boolean;
-} {
-  const textarea = element as HTMLTextAreaElement;
-  return {
-    start: textarea.selectionStart,
-    end: textarea.selectionEnd,
-    focused: document.activeElement === textarea,
-  };
-}
-
 function readLocalStorageValue(key: string): string | null {
   return localStorage.getItem(key);
-}
-
-async function getComposerSelection(composer: Locator): Promise<[number | null, number | null]> {
-  return await composer.evaluate(readTextareaSelection);
-}
-
-async function getComposerFocusState(
-  composer: Locator,
-): Promise<{ start: number | null; end: number | null; focused: boolean }> {
-  return await composer.evaluate(readTextareaFocusState);
 }
 
 async function getStoredPromptLibrary(page: Page): Promise<string | null> {
@@ -191,16 +165,15 @@ test.describe("Saved prompts", () => {
     for (let index = 0; index < "AFTER".length; index += 1) {
       await composer.press("Shift+ArrowLeft");
     }
-    await expect.poll(() => getComposerSelection(composer)).toEqual([7, 12]);
+    await expectComposerDraftSelection(composer, 7, 12);
 
     const routeBeforeInsert = page.url();
     await openPromptLibrary(page);
     await page.locator('[data-testid^="prompt-library-use-"]').click();
     const insertedValue = `Before ${updatedContent}`;
-    await expectComposerDraft(page, insertedValue);
-    await expect
-      .poll(() => getComposerFocusState(composer))
-      .toEqual({ start: insertedValue.length, end: insertedValue.length, focused: true });
+    await expectComposerText(composer, insertedValue);
+    await expectComposerFocused(page);
+    await expectComposerDraftSelection(composer, insertedValue.length, insertedValue.length);
     expect(page.url()).toBe(routeBeforeInsert);
 
     await openPromptLibrary(page);

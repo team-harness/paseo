@@ -1,7 +1,7 @@
-import { expect, test } from "../support/fixtures";
+import { test } from "../support/fixtures";
 import {
   composerLocator,
-  expectComposerDraft,
+  expectComposerText,
   expectComposerVisible,
   fillComposerDraft,
 } from "../support/helpers/composer";
@@ -25,21 +25,21 @@ test("ArrowUp and ArrowDown navigate the current session message history", async
     await expectComposerVisible(page);
 
     const composer = composerLocator(page);
-    await expect(composer).toHaveValue("");
+    await expectComposerText(composer, "");
     await composer.press("ArrowUp");
-    await expectComposerDraft(page, latestPrompt);
+    await expectComposerText(page, latestPrompt);
     await composer.press("ArrowUp");
-    await expectComposerDraft(page, firstPrompt);
+    await expectComposerText(page, firstPrompt);
     await composer.press("ArrowUp");
-    await expectComposerDraft(page, firstPrompt);
+    await expectComposerText(page, firstPrompt);
     await composer.press("ArrowDown");
-    await expectComposerDraft(page, latestPrompt);
+    await expectComposerText(page, latestPrompt);
     await composer.press("ArrowDown");
-    await expectComposerDraft(page, "");
+    await expectComposerText(page, "");
 
     await fillComposerDraft(page, "draft in progress");
     await composer.press("ArrowUp");
-    await expectComposerDraft(page, "draft in progress");
+    await expectComposerText(page, "draft in progress");
   } finally {
     await agent.cleanup();
   }

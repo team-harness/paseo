@@ -133,6 +133,7 @@ import { StatusSummaryService } from "./status-summary/status-summary-service.js
 import { PromptLibraryStore } from "./prompt-library/store.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
 import { createAgentMcpServer, createPaseoMcpServer } from "./agent/mcp-server.js";
+import { AccessService, accessSchema } from "./access/index.js";
 import { mcpServerSchema, PaseoMcpServer } from "./mcp-server/index.js";
 import { OWNER_PERMISSIONS } from "./authorization/index.js";
 import {
@@ -499,6 +500,9 @@ export interface PaseoDaemon {
 }
 
 export interface PaseoDaemonDependencies {
+  authenticationOptions?: ConstructorParameters<
+    typeof import("./authentication/index.js").AuthenticationService
+  >[0];
   builtinPlugins?: BuiltinPluginLoader;
   lazyTerminalWorker?: boolean;
   speechService?: SpeechService;
@@ -672,7 +676,13 @@ export async function createPaseoDaemon(
     await mkdir(config.paseoHome, { recursive: true });
     database = openDaemonDatabase({
       path: path.join(config.paseoHome, "paseo.db"),
-      modules: [timelineSchema, agentMessageQueueSchema, agentSubscriptionsSchema, mcpServerSchema],
+      modules: [
+        timelineSchema,
+        agentMessageQueueSchema,
+        agentSubscriptionsSchema,
+        mcpServerSchema,
+        accessSchema,
+      ],
       logger: rootLogger.child({ module: "database" }),
     });
     timeline = createStoredAgentTimeline(database);
@@ -768,6 +778,7 @@ async function assemblePaseoDaemon({
   const tunnelManager = new TunnelManager({ logger });
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
     tunnelManager,
+    authenticationOptions: dependencies.authenticationOptions,
     usageAgents: {
       hasAgent: (id) => agentManager.getAgent(id) !== null,
       usageSession: (id) => agentManager.usageSession(id),
@@ -972,12 +983,21 @@ async function assemblePaseoDaemon({
       persistHash: (hash) => daemonConfigStore.persistAuthPasswordHash(hash),
     });
   daemonConfigStore.attachPasswordOwner(passwordStore);
+  const accessService = new AccessService({
+    database,
+    paseoHome: config.paseoHome,
+    serverId,
+    daemonPublicKeyB64: daemonKeyPair.publicKeyB64,
+    passwordStore,
+    logger: logger.child({ module: "access" }),
+  });
   const daemonAuth: DaemonAuthConfig = {
     getPasswordHash: () => passwordStore.getPasswordHash(),
     verifyPassword: (token) => passwordStore.verify(token),
 
     managedByEnv: passwordStore.getStatus().managedByEnv,
     passwordStore,
+    accessService,
   };
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {
@@ -1227,6 +1247,12 @@ async function assemblePaseoDaemon({
       providerSnapshotManager.replacePluginProviders(pluginRuntime.getProviderRegistrations()),
     );
   };
+  const unsubscribeAuthenticationProviders =
+    pluginRuntime.authentication?.subscribe((sourceId) => {
+      const providers = providerSnapshotManager.invalidateAuthenticationSource(sourceId);
+      for (const provider of providers) agentManager.invalidateProviderAvailability(provider);
+      pluginRuntime.invalidateUsageForProviders(providers);
+    }) ?? (() => {});
   const unsubscribePluginProviders =
     pluginRuntime.subscribeProviderRegistrations(syncPluginProviders);
   const unsubscribeObservedUsage = agentManager.onUsageObserved((agentId, observation) =>
@@ -2054,6 +2080,7 @@ async function assemblePaseoDaemon({
         localIpc: isOwnerSocket(req.socket),
         passwordHash: passwordStore.getPasswordHash(),
         verifyPassword: (token) => passwordStore.verify(token),
+        accessService,
       });
       if (caller.kind === "unauthorized") {
         res.status(401).json({ error: "Unauthorized" });
@@ -2447,6 +2474,7 @@ async function assemblePaseoDaemon({
       agentMcpTokens.clear();
       await ownerListener?.close().catch(() => undefined);
       ownerListener = null;
+      unsubscribeAuthenticationProviders();
       unsubscribePluginProviders();
       unsubscribeServiceTunnelStatus();
       await mcpServer.stop().catch(() => undefined);
@@ -2484,6 +2512,7 @@ async function assemblePaseoDaemon({
       // down, so plugin shutdown cannot withdraw a provider from under an agent
       // that is still open. Plugins themselves are stopped once every session
       // they serve has been closed, further down.
+      unsubscribeAuthenticationProviders();
       unsubscribePluginProviders();
       unsubscribeObservedUsage();
       unsubscribeRunningAgentInvalidation();

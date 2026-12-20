@@ -1,6 +1,11 @@
 import type { BrowserContext, Locator } from "@playwright/test";
 import { expect, test, type Page } from "../support/fixtures";
-import { composerLocator } from "../support/helpers/composer";
+import {
+  composerLocator,
+  expectComposerDraftSelection,
+  expectComposerFocused,
+  expectComposerText,
+} from "../support/helpers/composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 
 const CROSS_STRUCTURE_MARKDOWN = [
@@ -615,19 +620,9 @@ test("copying an assistant selection preserves Markdown structure and links", as
     await quoteButton.click();
 
     const quotedDraft = "Before \n> Seventh item\n>\n> 8. Eighth item\n\n";
-    await expect(composer).toHaveValue(quotedDraft);
-    await expect
-      .poll(() =>
-        composer.evaluate((element) => {
-          const textarea = element as HTMLTextAreaElement;
-          return {
-            focused: document.activeElement === textarea,
-            start: textarea.selectionStart,
-            end: textarea.selectionEnd,
-          };
-        }),
-      )
-      .toEqual({ focused: true, start: quotedDraft.length, end: quotedDraft.length });
+    await expectComposerText(composer, quotedDraft);
+    await expectComposerFocused(page);
+    await expectComposerDraftSelection(composer, quotedDraft.length, quotedDraft.length);
 
     await composer.fill("");
     const userMessage = page.getByTestId("user-message").filter({
@@ -644,7 +639,7 @@ test("copying an assistant selection preserves Markdown structure and links", as
         selection?.addRange(range);
       });
     await page.getByTestId("assistant-selection-quote").click();
-    await expect(composer).toHaveValue("> Render the clipboard fixture.\n\n");
+    await expectComposerText(composer, "> Render the clipboard fixture.\n\n");
     // A partial selection loses its `pre` wrapper, so the code reaches Turndown as
     // prose unless it is diverted first: the line break and the indentation go, and
     // Markdown-significant characters get escaped.
