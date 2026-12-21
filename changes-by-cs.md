@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `559468d0b954076de20269dec5c74daa9b56e553`，同步于 2026-12-20。
-- 最近同步 merge commit：`11562e8e9e0cfde413027c34051ebc7e94c926f5`，同步于 2026-12-20。
+- 最近同步基线：`upstream/main` = `eb79cbc337b13654012ef27c3dca12c4cbb7322c`，同步于 2026-12-21。
+- 最近同步 merge commit：`b94a08a296e314c15ae1ecd0f3523fd41df6ae8d`，同步于 2026-12-21。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-21 · `upstream/main` `eb79cbc33` / `0.22.1`
+
+- 合入 `559468d0b` 之后的 75 个上游提交，接入 SessionScope、插件调用权限、工作区屏幕拆分、侧栏字体缩放与 GPUI 渲染优化。
+- 保留侧栏项目次级文字、运行状态的无障碍语义、Status Bar 和标签切换阅读位置。侧栏、归档与标签回归断言随上游测试整合迁移。为 Status Summary、Prompt Library 和文档分享接入 SessionScope 策略，受限会话无法调用这些 RPC，也不会收到相应结果或推送。
+- 依赖安装、Server、CLI、Workflows、音频组件、桌面主进程和 Metro Web 导出通过。全仓类型检查、Lint、格式和 Git 空白检查通过。定向测试通过 1,848 项，其中 Server 1,144 项、App 单测 248 项、Client 和 Protocol 445 项、Chromium 端到端测试 11 项。
+- 使用 `flake.lock` 固定的工具重算 Nix 依赖哈希。静态索引覆盖有限，结合源码差异和定向测试复核合并点。默认 Node 26 下提交钩子的 npm 示例安装报 `EALLOWSCRIPTS`，切换仓库指定的 Node 22.20.0 后钩子通过。
+- 本轮执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-20 · `upstream/main` `559468d0b` / `0.22.1`
 
@@ -1126,7 +1134,7 @@ Web + Server 归档沿用官方 Docker 的 workspace pack 链路，包含 `highl
 - 脱离项目分组的行必须把项目名渲染为可见次级文字。项目图标和 accessibility label 不能代替可见文字。
 - 次级文字保持单行截断，不能撑宽窄侧边栏或移动端布局。
 - 运行中指示器在侧边栏与工作区聊天 Tab 中必须保持相同的 `StatusRing` 形态、状态色和无障碍语义；不要回退为静态圆点或重新维护 fork 专用动画路径。
-- 必跑：`status-bar-running-sessions.test.tsx`，以及 `sidebar-model-b.spec.ts` 的状态分组场景和 `sidebar-workspace-pin-shortcut.spec.ts` 的 Pinned 场景。
+- 必跑 `status-bar-running-sessions.test.tsx`、`sidebar-groups-and-ordering.spec.ts` 的状态分组场景和 `sidebar-workspace-actions.spec.ts` 的置顶快捷键场景。
 
 **最近同步判断**：2026-08-10 合入上游 `02c4bc76a` 后，采用上游 `StatusRing` 替代侧边栏和工作区聊天 Tab 的 fork `SyncedLoader`；脱离项目分组的项目名继续位于 Meta Row 首项，加载、运行、needs-input 和其他静态状态保持各自无障碍语义。
 
