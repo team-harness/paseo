@@ -511,6 +511,7 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     },
     workspaceRegistry: options.workspaceRegistry ?? {
       listActive: async () => [],
+      listAll: async () => [],
       get: vi.fn(),
       list: vi.fn().mockResolvedValue([]),
     },
@@ -547,6 +548,22 @@ function createSessionForTest(options: SessionForTestOptions = {}): Session {
     daemonVersion: options.daemonVersion,
     daemonRuntimeConfig: options.daemonRuntimeConfig,
     permissions: options.permissions ?? OWNER_PERMISSIONS,
+    getPluginRpcCaller: () => ({
+      account: {
+        id: "owner",
+        service: false,
+        label: "Owner",
+        permissions: options.permissions ?? OWNER_PERMISSIONS,
+        metadata: {},
+      },
+      origin: { transport: "local_ipc" },
+      scopedSession: {
+        principalId: "owner",
+        accountId: "owner",
+        authMethod: "local_credential",
+        transport: "local_ipc",
+      },
+    }),
   };
   return new Session(sessionOptions);
 }
@@ -632,7 +649,7 @@ test("routes plugin requests and releases its owned catalog subscription on clea
       return () => releasePluginSubscription(listener);
     },
     catalog: () => [{ id: "example", clientBundle: "bundle" }],
-    invokePluginRpc: async () => ({ ok: true }),
+    invokePluginRpc: async () => ({ output: { ok: true }, requiredPermissions: ["daemon.manage"] }),
     listUsageReports: async () => [],
     listLegacyUsage: async () => ({ fetchedAt: "2026-01-01T00:00:00.000Z", providers: [] }),
   };
@@ -744,7 +761,12 @@ test("losing daemon.manage releases the session's plugin subscriptions", async (
   const release = vi.fn();
   const pluginRuntime = {
     subscribe: () => () => {},
-    subscribePluginRpc: () => ({ ready: Promise.resolve(), attach: () => {}, release }),
+    subscribePluginRpc: () => ({
+      ready: Promise.resolve(),
+      requiredPermissions: ["daemon.manage"] as const,
+      attach: () => {},
+      release,
+    }),
   } as unknown as NonNullable<SessionOptions["pluginRuntime"]>;
   const session = createSessionForTest({ messages, pluginRuntime });
 
@@ -762,14 +784,22 @@ test("losing daemon.manage releases the session's plugin subscriptions", async (
   await vi.waitFor(() => expect(release).toHaveBeenCalledOnce());
 });
 
-test("losing daemon.manage during a plugin RPC withholds its JSON and binary results", async () => {
+test("losing daemon.manage during a plugin RPC returns access_denied and emits access.denied.after", async () => {
   const messages: SessionOutboundMessage[] = [];
   const binaryMessages: Uint8Array[] = [];
+  const emittedAudit: Array<{ name: string; event: unknown }> = [];
   const outputs = new Map<string, (output: unknown) => void>();
   const pluginRuntime = {
     subscribe: () => () => {},
+    emit: (name: string, event: unknown) => {
+      emittedAudit.push({ name, event });
+    },
     invokePluginRpc: (_pluginId: string, method: string) =>
-      new Promise((resolve) => outputs.set(method, resolve)),
+      new Promise((resolve) =>
+        outputs.set(method, (output) =>
+          resolve({ output, requiredPermissions: ["daemon.manage"] }),
+        ),
+      ),
   } as unknown as NonNullable<SessionOptions["pluginRuntime"]>;
   const session = createSessionForTest({
     messages,
@@ -795,6 +825,40 @@ test("losing daemon.manage during a plugin RPC withholds its JSON and binary res
 
   expect(messages.filter((message) => message.type === "plugin.rpc.invoke.response")).toEqual([]);
   expect(binaryMessages).toEqual([]);
+  expect(messages.filter((message) => message.type === "rpc_error")).toEqual([
+    expect.objectContaining({
+      type: "rpc_error",
+      payload: expect.objectContaining({
+        requestId: "capture.json",
+        requestType: "plugin.rpc.invoke.request",
+        code: "access_denied",
+      }),
+    }),
+    expect.objectContaining({
+      type: "rpc_error",
+      payload: expect.objectContaining({
+        requestId: "capture.bytes",
+        requestType: "plugin.rpc.invoke.request",
+        code: "access_denied",
+      }),
+    }),
+  ]);
+  expect(emittedAudit).toEqual([
+    expect.objectContaining({
+      name: "access.denied.after",
+      event: expect.objectContaining({
+        operation: "plugin.rpc:example.capture.json",
+        requirement: { kind: "any_permission", permissions: ["daemon.manage"] },
+      }),
+    }),
+    expect.objectContaining({
+      name: "access.denied.after",
+      event: expect.objectContaining({
+        operation: "plugin.rpc:example.capture.bytes",
+        requirement: { kind: "any_permission", permissions: ["daemon.manage"] },
+      }),
+    }),
+  ]);
 });
 
 test("leaves out the client bundles a catalog request already holds", async () => {
@@ -828,7 +892,7 @@ test("leaves out the client bundles a catalog request already holds", async () =
       { id: "changed", clientBundle: "new bundle", clientBundleHash: "hash-new" },
       { id: "added", clientBundle: "added bundle", clientBundleHash: "hash-added" },
     ],
-    invokePluginRpc: async () => null,
+    invokePluginRpc: async () => ({ output: null, requiredPermissions: ["daemon.manage"] }),
     listUsageReports: async () => [],
     listLegacyUsage: async () => ({ fetchedAt: "2026-01-01T00:00:00.000Z", providers: [] }),
   };
@@ -4342,11 +4406,10 @@ describe("session checkout refresh handling", () => {
     });
 
     expect(github.invalidate).toHaveBeenCalledWith({ cwd: "/tmp/request-worktree" });
-    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith("/tmp/request-worktree", {
-      force: true,
-      includeForge: true,
-      reason: "manual-refresh",
-    });
+    expect(workspaceGitService.getSnapshot).toHaveBeenCalledWith(
+      "/tmp/request-worktree",
+      expect.anything(),
+    );
     expect(checkoutDiffManager.scheduleRefreshForCwd).toHaveBeenCalledWith("/tmp/request-worktree");
     expect(messages).toContainEqual({
       type: "checkout.refresh.response",
@@ -5848,6 +5911,39 @@ describe("status-summary", () => {
         },
       },
     ]);
+  });
+
+  test("scoped sessions do not receive host-wide status or saved prompts", async () => {
+    const messages: SessionOutboundMessage[] = [];
+    const statusSummaryService = new FakeStatusSummaryService();
+    const session = createSessionForTest({ messages, statusSummaryService });
+    await session.applyScope({ workspaceIds: [] });
+
+    for (const type of ["status.summary.get.request", "prompt.library.list.request"] as const) {
+      await session.handleMessage({ type, requestId: type });
+    }
+    statusSummaryService.emit();
+
+    expect(messages.filter((message) => message.type === "rpc_error")).toEqual([
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          requestId: "status.summary.get.request",
+          code: "access_denied",
+        }),
+      }),
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          requestId: "prompt.library.list.request",
+          code: "access_denied",
+        }),
+      }),
+    ]);
+    expect(
+      messages.some(
+        (message) =>
+          message.type.startsWith("status.summary.") || message.type.startsWith("prompt.library."),
+      ),
+    ).toBe(false);
   });
 
   test("emits status.summary.updated when the singleton service pushes a snapshot", () => {

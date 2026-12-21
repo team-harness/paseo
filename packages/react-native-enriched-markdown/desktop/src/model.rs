@@ -6,7 +6,9 @@ use std::collections::HashMap;
 #[allow(dead_code)]
 #[serde(rename_all = "camelCase")]
 pub struct MarkdownSnapshot {
-    #[serde(skip)]
+    /// The bridge's hash of everything the snapshot was built from. It identifies
+    /// the content in every cache, so nothing hashes the encoded snapshot.
+    #[serde(default)]
     pub content_hash: u64,
     pub ast: AstNode,
     #[serde(default)]
@@ -17,6 +19,9 @@ pub struct MarkdownSnapshot {
     pub allow_trailing_margin: bool,
     #[serde(default = "default_true")]
     pub selectable: bool,
+    /// ARGB of the selection highlight; `0` leaves the choice to the renderer.
+    #[serde(default)]
+    pub selection_color: u32,
     #[serde(default)]
     pub enable_image_press: bool,
     #[serde(default)]
