@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `eb79cbc337b13654012ef27c3dca12c4cbb7322c`，同步于 2026-12-21。
-- 最近同步 merge commit：`b94a08a296e314c15ae1ecd0f3523fd41df6ae8d`，同步于 2026-12-21。
+- 最近同步基线：`upstream/main` = `8e4c52a593bbe51cbc7fa5061698a88f640143a2`，同步于 2026-12-22。
+- 最近同步 merge commit：`3c4778ccdc0ef4633d3b13b60cc39fe47f89473f`，同步于 2026-12-22。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-22 · `upstream/main` `8e4c52a59` / `0.22.2`
+
+- 合入 `eb79cbc33` 之后的 44 个提交，接入冷启动聊天与工作区切换优化、已休眠 Agent 的配置与命令缓存、Claude 自定义模型保留、语音播放修复及 Workflows 0.2.1。
+- 原生 Composer 的底部间距和聊天列表的首屏高度估算共同使用 Status Bar 的安全区规则。采用上游存储 Agent 投影和命令查询，保留用量账本、状态栏、常用 Prompt 和文档分享已有行为及会话范围限制。
+- 依赖安装、Server、CLI、Workflows、音频组件、桌面主进程编译、Web 导出、全仓类型检查、Lint 和格式检查通过。1,914 项定向测试通过，包括 Server 1,329 项、App 单测 391 项、协议 63 项、Workflows 72 项、Chromium 组件 51 项和端到端测试 8 项。Server 另有 9 项跳过。
+- 按 `flake.lock` 重算 Nix 依赖哈希。静态代码审查工具不可用，通过 Git 差异、源码和定向测试复核合并点。LegendList 上游补丁中的两处上下文空白原样保留，其余改动通过 Git 空白检查。
+- 本轮执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-21 · `upstream/main` `eb79cbc33` / `0.22.1`
 
