@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `8e4c52a593bbe51cbc7fa5061698a88f640143a2`，同步于 2026-12-22。
-- 最近同步 merge commit：`3c4778ccdc0ef4633d3b13b60cc39fe47f89473f`，同步于 2026-12-22。
+- 最近同步基线：`upstream/main` = `4d7152be731655aeca12a16f26b1e0d65a4f0605`，同步于 2026-12-23。
+- 最近同步 merge commit：`85e536f9f4d9fd6e14657dc9522498fc422e9e6f`，同步于 2026-12-23。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-23 · `upstream/main` `4d7152be7` / `0.22.3`
+
+- 合入 `8e4c52a59` 之后的 86 个提交，接入 SQLite Agent/Workspace/Receipt 存储、多账户与按账号用量归因、Claude 动态目录、GPUI Ghostty Terminal、冷启动切换和访问凭据 UX。
+- 采用上游的 AgentManager 持久化与存储 Agent 投影，保留 fork 的用量账本、Status Summary、常用 Prompt、文档分享、会话范围限制和移动端发布标识。原生 Composer 和聊天首屏尺寸继续使用 Status Bar 安全区规则。
+- npm ci、Server、CLI、Workflows、音频组件、桌面主进程构建、Web 导出、全仓类型检查、Lint 和格式检查通过。定向测试通过 2,144 项，其中 Server 1,396 项（4 项跳过）、App 604 项、Protocol 63 项、Workflows 72 项和 Chromium 端到端测试 9 项。
+- 按 `flake.lock` 重算 Nix 依赖哈希。静态 code_review 工具不可用，结合源码差异、Git 空白检查和定向测试复核合并点。上游 `packages/server/CLAUDE.md` 保留一处原有尾随空白。
+- 本轮执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-22 · `upstream/main` `8e4c52a59` / `0.22.2`
 
