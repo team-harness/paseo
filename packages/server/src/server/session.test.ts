@@ -48,7 +48,7 @@ import {
   createAgentMessageDelivery,
   createMemoryAgentMessageQueueStore,
 } from "./agent/agent-messages/index.js";
-import { MessageReceipts } from "./message-receipts/index.js";
+import { createTestMessageReceipts } from "./test-utils/receipt-stores.js";
 import {
   terminalCleanupRecordPath,
   terminalWorkerDirectory,
@@ -460,6 +460,7 @@ function resolveSessionAgentDeps(options: SessionForTestOptions): {
         getAgentWaitingOn: () => 0,
         getAgentLocalWaitingOn: () => 0,
         subscribe: vi.fn(() => () => {}),
+        stopPendingResume: async () => {},
         ...options.agentManager,
       }),
     agentStorage:
@@ -6350,7 +6351,6 @@ describe("agent config setters", () => {
     return {
       waitForAgentClose: vi.fn().mockResolvedValue(undefined),
       getAgent: vi.fn(() => ({ id: "agent-1" })),
-      assertSettingsMutationAllowedDuringSwitch: vi.fn(),
       waitForProviderSwitchUnlessAborted: vi.fn(async () => undefined),
       ...overrides,
     };
@@ -6361,7 +6361,7 @@ describe("agent config setters", () => {
     const notice = { type: "info", message: "Switched to plan mode" } as const;
     const session = createSessionForTest({
       messages,
-      agentManager: liveAgentManager({ setAgentMode: vi.fn().mockResolvedValue(notice) }),
+      agentManager: liveAgentManager({ applyAgentConfig: vi.fn().mockResolvedValue(notice) }),
     });
 
     await session.handleMessage({
@@ -6390,7 +6390,7 @@ describe("agent config setters", () => {
     const session = createSessionForTest({
       messages,
       agentManager: liveAgentManager({
-        setAgentMode: vi.fn().mockRejectedValue(new Error("mode boom")),
+        applyAgentConfig: vi.fn().mockRejectedValue(new Error("mode boom")),
       }),
     });
 
@@ -6426,7 +6426,7 @@ describe("agent config setters", () => {
     const messages: SessionOutboundMessage[] = [];
     const session = createSessionForTest({
       messages,
-      agentManager: liveAgentManager({ setAgentModel: vi.fn().mockResolvedValue(undefined) }),
+      agentManager: liveAgentManager({ applyAgentConfig: vi.fn().mockResolvedValue(null) }),
     });
 
     await session.handleMessage({
@@ -6449,7 +6449,7 @@ describe("agent config setters", () => {
     const session = createSessionForTest({
       messages,
       agentManager: liveAgentManager({
-        setAgentModel: vi.fn().mockRejectedValue(new Error("model boom")),
+        applyAgentConfig: vi.fn().mockRejectedValue(new Error("model boom")),
       }),
     });
 
@@ -6485,7 +6485,7 @@ describe("agent config setters", () => {
     const messages: SessionOutboundMessage[] = [];
     const session = createSessionForTest({
       messages,
-      agentManager: liveAgentManager({ setAgentOptions: vi.fn().mockResolvedValue(undefined) }),
+      agentManager: liveAgentManager({ applyAgentConfig: vi.fn().mockResolvedValue(null) }),
     });
 
     await session.handleMessage({
@@ -6509,7 +6509,7 @@ describe("agent config setters", () => {
     const session = createSessionForTest({
       messages,
       agentManager: liveAgentManager({
-        setAgentOptions: vi.fn().mockRejectedValue(new Error("feature boom")),
+        applyAgentConfig: vi.fn().mockRejectedValue(new Error("feature boom")),
       }),
     });
 
@@ -6547,9 +6547,7 @@ describe("agent config setters", () => {
     const notice = { type: "warning", message: "Thinking budget reduced" } as const;
     const session = createSessionForTest({
       messages,
-      agentManager: liveAgentManager({
-        setAgentThinkingOption: vi.fn().mockResolvedValue(notice),
-      }),
+      agentManager: liveAgentManager({ applyAgentConfig: vi.fn().mockResolvedValue(notice) }),
     });
 
     await session.handleMessage({
@@ -6578,7 +6576,7 @@ describe("agent config setters", () => {
     const session = createSessionForTest({
       messages,
       agentManager: liveAgentManager({
-        setAgentThinkingOption: vi.fn().mockRejectedValue(new Error("thinking boom")),
+        applyAgentConfig: vi.fn().mockRejectedValue(new Error("thinking boom")),
       }),
     });
 
@@ -6972,6 +6970,8 @@ function createStoredAgentSessionFixture(options: {
     agentStorage: {
       get: async (agentId: string) => storedById.get(agentId) ?? null,
       listAll: async () => [...storedById.values()],
+      // Tests here ask for agents by their full ID.
+      listIdsByPrefix: async (agentId: string) => (storedById.has(agentId) ? [agentId] : []),
     },
     workspaceRegistry: { get: async () => workspace },
     projectRegistry: { get: async () => project },
@@ -7316,7 +7316,7 @@ async function createRealSessionCommandsHarness(options?: { onBeforeClose?: () =
     { randomUUID },
     { createTestLogger },
     { AgentManager },
-    { AgentStorage },
+    { TestAgentStorage },
     { AgentTimeline },
     { createTestAgentClient },
     { seedCommittedProviderSwitch },
@@ -7324,14 +7324,14 @@ async function createRealSessionCommandsHarness(options?: { onBeforeClose?: () =
     import("node:crypto"),
     import("../test-utils/test-logger.js"),
     import("./agent/agent-manager.js"),
-    import("./agent/agent-storage.js"),
+    import("./test-utils/agent-storage.js"),
     import("./agent/timeline/index.js"),
     import("./test-utils/fake-agent-client.js"),
     import("./agent/test-utils/agent-loading.js"),
   ]);
   const workdir = mkdtempSync(join(tmpdir(), "session-commands-e2e-"));
   const logger = createTestLogger();
-  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const storage = new TestAgentStorage(join(workdir, "agents"), logger);
   const timeline = new AgentTimeline();
   const claudeCommands = [
     { name: "plan", description: "Plan", argumentHint: "", kind: "command" as const },
@@ -7748,7 +7748,7 @@ describe("non-agent activeTurnBehavior queue in Session", () => {
     const session = createSessionForTest({
       messages,
       agentMessages,
-      messageReceipts: new MessageReceipts(receiptDir),
+      messageReceipts: createTestMessageReceipts(receiptDir),
       paseoHome: receiptDir,
       agentManager: {
         waitForAgentClose: async () => undefined,
@@ -7862,7 +7862,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
     const session = createSessionForTest({
       messages,
       agentMessages,
-      messageReceipts: new MessageReceipts(receiptDir),
+      messageReceipts: createTestMessageReceipts(receiptDir),
       paseoHome: receiptDir,
       agentManager: {
         getAgent: (id: string) => {
@@ -8042,7 +8042,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
     const session = createSessionForTest({
       messages,
       agentMessages,
-      messageReceipts: new MessageReceipts(receiptDir),
+      messageReceipts: createTestMessageReceipts(receiptDir),
       paseoHome: receiptDir,
       agentManager: {
         waitForAgentClose: async () => undefined,
@@ -8109,7 +8109,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
         error: null,
       });
 
-      await agentMessages.enqueue({
+      const dispatching = agentMessages.enqueue({
         recipientId: "agent-1",
         messageId: "m-dispatching",
         text: "Going out",
@@ -8137,6 +8137,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
       });
 
       inFlight.resolve("turn_started");
+      await dispatching;
       await expect.poll(async () => (await agentMessages.list("agent-1")).items.length).toBe(0);
     } finally {
       running = false;
@@ -8168,7 +8169,7 @@ describe("agent.queue RPCs and live updates in Session", () => {
     const session = createSessionForTest({
       messages,
       agentMessages,
-      messageReceipts: new MessageReceipts(receiptDir),
+      messageReceipts: createTestMessageReceipts(receiptDir),
       paseoHome: receiptDir,
       agentManager: {
         getAgent: (id: string) =>
@@ -8624,21 +8625,44 @@ describe("session agent_update and agent_stream ordering", () => {
     }
   });
 
-  test("agent-originated send_agent_message defaults omitted activeTurnBehavior to steer for modern clients and keeps explicit queue", async () => {
-    const receiptDir = mkdtempSync(join(tmpdir(), "paseo-agent-default-steer-"));
-    const dispatched: Array<{ activeTurnBehavior: string; idleOnly: boolean }> = [];
+  function createModernAgentSteerFixture(options: {
+    prefix: string;
+    dispatch: Parameters<typeof createAgentMessageDelivery>[0]["dispatch"];
+    onDelivered?: (input: {
+      recipientId: string;
+      id: string;
+      fingerprint?: string;
+      messageReceipts: MessageReceipts;
+    }) => Promise<void>;
+  }) {
+    const receiptDir = mkdtempSync(join(tmpdir(), options.prefix));
+    const messageReceipts = createTestMessageReceipts(receiptDir);
+    const records = new Map<string, StoredAgentRecord>([
+      [
+        "agent-1",
+        createStoredAgentRecord({ id: "agent-1", cwd: receiptDir, lastStatus: "running" }),
+      ],
+      [
+        "sender-1",
+        createStoredAgentRecord({
+          id: "sender-1",
+          cwd: receiptDir,
+          title: "Sender",
+          lastStatus: "running",
+        }),
+      ],
+    ]);
     const agentMessages = createAgentMessageDelivery({
       store: createMemoryAgentMessageQueueStore(),
       paseoHome: receiptDir,
       isRunning: () => true,
       canSteer: () => true,
-      dispatch: async (request) => {
-        dispatched.push({
-          activeTurnBehavior: request.activeTurnBehavior,
-          idleOnly: request.idleOnly,
-        });
-        return "steered";
-      },
+      ...(options.onDelivered
+        ? {
+            onDelivered: (delivered) => options.onDelivered!({ ...delivered, messageReceipts }),
+          }
+        : {}),
+      dispatch: options.dispatch,
       onError: (error) => {
         throw error;
       },
@@ -8647,25 +8671,51 @@ describe("session agent_update and agent_stream ordering", () => {
     const session = createSessionForTest({
       messages,
       agentMessages,
-      messageReceipts: new MessageReceipts(receiptDir),
+      messageReceipts,
       paseoHome: receiptDir,
       agentManager: {
-        getAgent: (id: string) =>
-          ({
-            id,
-            status: "running",
-            config: { title: id === "sender-1" ? "Sender" : null },
-          }) as never,
+        getAgent: (id: string) => {
+          const record = records.get(id);
+          return record
+            ? {
+                ...makeRaceManagedAgent(record),
+                lifecycle: "running",
+                config: { provider: "codex", cwd: record.cwd, title: record.title ?? undefined },
+              }
+            : undefined;
+        },
       },
       agentStorage: {
-        get: async (id: string) =>
-          ({ id, title: id === "sender-1" ? "Sender" : null, lastUserMessageAt: null }) as never,
+        get: async (id: string) => records.get(id),
       },
     });
     session.updateClientCapabilities({ agent_active_turn_behaviors: true });
+    return {
+      session,
+      messages,
+      async cleanup() {
+        await session.cleanup();
+        await agentMessages.close();
+        rmSync(receiptDir, { recursive: true, force: true });
+      },
+    };
+  }
+
+  test("agent-originated send_agent_message defaults omitted activeTurnBehavior to steer for modern clients and keeps explicit queue", async () => {
+    const dispatched: Array<{ activeTurnBehavior: string; idleOnly: boolean }> = [];
+    const fixture = createModernAgentSteerFixture({
+      prefix: "paseo-agent-default-steer-",
+      dispatch: async (request) => {
+        dispatched.push({
+          activeTurnBehavior: request.activeTurnBehavior,
+          idleOnly: request.idleOnly,
+        });
+        return "steered";
+      },
+    });
 
     try {
-      await session.handleMessage({
+      await fixture.session.handleMessage({
         type: "send_agent_message_request",
         requestId: "req-default",
         agentId: "agent-1",
@@ -8673,19 +8723,21 @@ describe("session agent_update and agent_stream ordering", () => {
         text: "Steer by default",
         messageId: "msg-steer-default",
       });
-      expect(findByType(messages, "send_agent_message_response")).toMatchObject({
+      const defaultResponse = findByType(fixture.messages, "send_agent_message_response");
+      expect(defaultResponse).toMatchObject({
         payload: {
           requestId: "req-default",
           accepted: true,
-          deliveryStatus: "queued",
+          disposition: "steered",
           activeTurnBehavior: "steer",
+          guidance: expect.stringContaining("Steered the running turn."),
         },
       });
-      await expect.poll(() => dispatched.length).toBe(1);
-      expect(dispatched[0]).toEqual({ activeTurnBehavior: "steer", idleOnly: false });
+      expect(defaultResponse?.payload).not.toHaveProperty("deliveryStatus");
+      expect(dispatched).toEqual([{ activeTurnBehavior: "steer", idleOnly: false }]);
 
-      messages.length = 0;
-      await session.handleMessage({
+      fixture.messages.length = 0;
+      await fixture.session.handleMessage({
         type: "send_agent_message_request",
         requestId: "req-explicit-queue",
         agentId: "agent-1",
@@ -8694,7 +8746,7 @@ describe("session agent_update and agent_stream ordering", () => {
         messageId: "msg-explicit-queue",
         activeTurnBehavior: "queue",
       });
-      expect(findByType(messages, "send_agent_message_response")).toMatchObject({
+      expect(findByType(fixture.messages, "send_agent_message_response")).toMatchObject({
         payload: {
           requestId: "req-explicit-queue",
           accepted: true,
@@ -8703,9 +8755,73 @@ describe("session agent_update and agent_stream ordering", () => {
         },
       });
     } finally {
-      await session.cleanup();
-      await agentMessages.close();
-      rmSync(receiptDir, { recursive: true, force: true });
+      await fixture.cleanup();
+    }
+  });
+
+  test("concurrent idempotent send_agent_message_request retries receive the steered receipt while completion is pending without deadlocking MessageReceipts", async () => {
+    const gate = deferred<void>();
+    const deliveredGate = deferred<void>();
+    let dispatchCount = 0;
+    const fixture = createModernAgentSteerFixture({
+      prefix: "paseo-steer-retry-",
+      onDelivered: async ({ recipientId, id, fingerprint, messageReceipts }) => {
+        await deliveredGate.promise;
+        if (fingerprint) {
+          await messageReceipts.complete({ agentId: recipientId, messageId: id, fingerprint });
+        }
+      },
+      dispatch: async (request) => {
+        dispatchCount += 1;
+        await gate.promise;
+        if (!request.admit()) throw new Error("not admitted");
+        return "steered";
+      },
+    });
+
+    try {
+      const first = fixture.session.handleMessage({
+        type: "send_agent_message_request",
+        requestId: "req-retry-1",
+        agentId: "agent-1",
+        sourceAgentId: "sender-1",
+        text: "Steer once",
+        messageId: "msg-idem-steer",
+      });
+      const second = fixture.session.handleMessage({
+        type: "send_agent_message_request",
+        requestId: "req-retry-2",
+        agentId: "agent-1",
+        sourceAgentId: "sender-1",
+        text: "Steer once",
+        messageId: "msg-idem-steer",
+      });
+      await vi.waitFor(() => expect(dispatchCount).toBe(1));
+      gate.resolve();
+      await Promise.all([first, second]);
+
+      const responses = fixture.messages.filter(
+        (m): m is Extract<SessionOutboundMessage, { type: "send_agent_message_response" }> =>
+          m.type === "send_agent_message_response",
+      );
+      expect(responses).toHaveLength(2);
+      for (const requestId of ["req-retry-1", "req-retry-2"] as const) {
+        const response = responses.find((r) => r.payload.requestId === requestId);
+        expect(response?.payload).toMatchObject({
+          requestId,
+          accepted: true,
+          disposition: "steered",
+          activeTurnBehavior: "steer",
+          messageId: "msg-idem-steer",
+          guidance: expect.stringContaining("Steered the running turn."),
+          error: null,
+        });
+        expect(response?.payload).not.toHaveProperty("deliveryStatus");
+      }
+      expect(dispatchCount).toBe(1);
+    } finally {
+      deliveredGate.resolve();
+      await fixture.cleanup();
     }
   });
 

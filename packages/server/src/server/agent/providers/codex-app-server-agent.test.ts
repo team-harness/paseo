@@ -576,7 +576,7 @@ import {
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { asInternals as castInternals, createStub } from "../../test-utils/class-mocks.js";
 import { AgentManager } from "../agent-manager.js";
-import { AgentStorage } from "../agent-storage.js";
+import { TestAgentStorage as AgentStorage } from "../../test-utils/agent-storage.js";
 import { buildProviderRegistry } from "../provider-registry.js";
 import { isolatePaseoHome } from "../../../test-utils/isolated-paseo-home.js";
 import { mergeToolCallItems } from "../timeline-projection.js";
@@ -5029,6 +5029,7 @@ describe("Codex app-server provider", () => {
     await timeline.create(scope);
     await timeline.append(scope, [
       prompt("zero"),
+      { ...prompt("queued"), providerMessageId: "codex-zero" },
       { item: { type: "assistant_message", text: "reply zero" } },
       prompt("first"),
       prompt("second"),
@@ -5039,6 +5040,7 @@ describe("Codex app-server provider", () => {
     await timeline.completeRewind(scope, intent.id);
     expect((await timeline.readRows(scope)).map((row) => row.item)).toEqual([
       { type: "user_message", text: "zero", messageId: "zero" },
+      { type: "user_message", text: "queued", messageId: "queued" },
       { type: "assistant_message", text: "reply zero" },
     ]);
     appServer.assertNoErrors();

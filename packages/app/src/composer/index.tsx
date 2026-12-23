@@ -206,6 +206,7 @@ import { useComposerForgeAutoAttach } from "./forge-auto-attach";
 import { readClipboardImage } from "./clipboard-image";
 import { normalizeNativePastedImages, type NativePastedFile } from "./native-pasted-image";
 import { usePluginAttachmentPicker } from "@/plugins";
+import { AfterWorkspaceSwitch } from "@/mobile-panels/switch-cover";
 import { resolveClientSlashCommand, type ClientSlashCommand } from "@/client-slash-commands";
 import { collectUserMessageHistory } from "@/composer/history";
 import { appendWorkspaceFileAttachment } from "@/attachments/workspace-file";
@@ -2501,7 +2502,9 @@ function ComposerContentImpl({
           isFullscreen ? animatedStaticStyles.fullscreenContainer : animatedStaticStyles.container
         }
       >
-        <AttachmentLightbox source={lightboxSource} onClose={handleLightboxClose} />
+        <AfterWorkspaceSwitch needed={lightboxSource !== null}>
+          <AttachmentLightbox source={lightboxSource} onClose={handleLightboxClose} />
+        </AfterWorkspaceSwitch>
         {/* Input area */}
         <View
           style={inputAreaContainerStyle}

@@ -15,7 +15,7 @@ import { createTempDir } from "../test-utils/temp-dir.js";
 import {
   asStatusSummaryService,
   createProviderSnapshotManagerStub,
-  createTestProjectConfigResources,
+  createTestServerResources,
 } from "./test-utils/session-stubs.js";
 import {
   asUint8Array,
@@ -302,7 +302,7 @@ function createServer(options?: {
     {
       allowedOrigins: new Set(),
       startPaused: options?.startPaused,
-      ...createTestProjectConfigResources(),
+      ...createTestServerResources(),
     },
     createWorkspaceAutoNameStub(),
     createWorkspaceRuntimeStore(),
@@ -1252,6 +1252,7 @@ describe("relay external socket reconnect behavior", () => {
     expect(serverInfo.features?.["terminal-palette-ownership"]).toBe(true);
     expect(serverInfo.features?.["terminal-grapheme-widths"]).toBe(true);
     expect(serverInfo.features?.agentMessageQueue).toBe(true);
+    expect(serverInfo.features?.providerInstances).toBe(true);
     expect(serverInfo.features?.agentTurnIdentity).toBeUndefined();
     expect(serverInfo.permissions).toEqual(DAEMON_PERMISSIONS);
     await server.close();
