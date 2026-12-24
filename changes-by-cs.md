@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `4d7152be731655aeca12a16f26b1e0d65a4f0605`，同步于 2026-12-23。
-- 最近同步 merge commit：`85e536f9f4d9fd6e14657dc9522498fc422e9e6f`，同步于 2026-12-23。
+- 最近同步基线：`upstream/main` = `6de7255c6edc0fae0cf61a1e425be701e70c9995`，同步于 2026-12-24。
+- 最近同步 merge commit：`74c834fc06dec88be32afa87fe91d6c28a6b1ca4`，同步于 2026-12-24。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-24 · `upstream/main` `6de7255c6` / `0.22.4`
+
+- 合入 `4d7152be7` 之后的 61 个提交，包含紧凑布局的聊天切换优化、跨 Host 插件管理、设备邀请与账号界面、Claude/Codex Provider 实例目录和直连大文件上传。
+- 采用上游的多 Host 批量查询和保留面板可见性状态。保留 Status Summary、聊天阅读位置、Composer 完整历史与引用、Prompt Library 和会话范围规则。待插入引用和输入框选区按 Host 与 Agent 隔离。
+- npm ci、Server、CLI、Workflows、音频组件、桌面主进程编译、Web 导出、全仓类型检查、Lint 和格式检查通过。定向测试通过 362 项，含 App 106 项、Server/Protocol 247 项和 Chromium 端到端测试 9 项，另有 1 项跳过。Provider 快照用例串行重跑时将超时上限设为 20 秒。
+- 按 `flake.lock` 重算 Nix 依赖哈希。静态代码审查工具不可用，使用源码、Git 差异和定向测试复核合并点。上游 bottom-sheet 补丁有 3 行上下文空白，补丁与上游一致，其余改动通过 Git 空白检查。
+- 本轮执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-23 · `upstream/main` `4d7152be7` / `0.22.3`
 
