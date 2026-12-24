@@ -17,7 +17,7 @@ type QueryFnOption<TQueryFnData, TError, TData, TQueryKey extends QueryKey> = No
   UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>["queryFn"]
 >;
 
-export type ReplicaQueryInput<TQueryFnData, TError, TData, TQueryKey extends QueryKey> = Omit<
+type ReplicaQueryInput<TQueryFnData, TError, TData, TQueryKey extends QueryKey> = Omit<
   UseQueryOptions<TQueryFnData, TError, TData, TQueryKey>,
   | "gcTime"
   | "initialData"
@@ -52,17 +52,12 @@ export function useReplicaQuery<
   return useQuery(replicaQueryOptions(input), queryClient);
 }
 
-export function useReplicaQueries<
-  TQueryFnData,
-  TError = Error,
-  TData = TQueryFnData,
-  TQueryKey extends QueryKey = QueryKey,
->(
-  inputs: readonly ReplicaQueryInput<TQueryFnData, TError, TData, TQueryKey>[],
-): UseQueryResult<TData, TError>[] {
-  return useQueries({
-    queries: inputs.map((input) => replicaQueryOptions(input)),
-  }) as UseQueryResult<TData, TError>[];
+export type ReplicaQueriesInput<TData> = ReplicaQueryInput<TData, Error, TData, QueryKey>;
+
+export function useReplicaQueries<TData>(
+  inputs: ReplicaQueriesInput<TData>[],
+): UseQueryResult<TData, Error>[] {
+  return useQueries({ queries: inputs.map((input) => replicaQueryOptions(input)) });
 }
 
 export function useFetchQuery<

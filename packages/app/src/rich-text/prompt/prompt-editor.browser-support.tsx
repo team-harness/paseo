@@ -178,6 +178,7 @@ function createEditorScreen(initial: EditorOptions, containerStyle?: Partial<CSS
           ref={handleRef}
           initialText=""
           resetKey="initial"
+          documentKey="initial"
           placeholder="Message agent..."
           accessibilityLabel="Message agent"
           editable

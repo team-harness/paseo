@@ -1,23 +1,16 @@
-import React, { createContext, memo, type ReactNode, useContext, useMemo } from "react";
+import React, { createContext, memo, type ReactNode, useContext } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-interface RetainedPanelActivityState {
-  active: boolean;
-  // The nearest panel's own selection state, before ancestor visibility is folded in.
-  localActive: boolean;
-}
-
-const RetainedPanelActivityContext = createContext<RetainedPanelActivityState>({
-  active: true,
-  localActive: true,
-});
+export const RetainedPanelActiveContext = createContext(true);
+// The nearest panel's own selection before its ancestors' visibility is applied.
+const RetainedPanelLocalActiveContext = createContext(true);
 
 export function useRetainedPanelActive(): boolean {
-  return useContext(RetainedPanelActivityContext).active;
+  return useContext(RetainedPanelActiveContext);
 }
 
 export function useRetainedPanelLocalActive(): boolean {
-  return useContext(RetainedPanelActivityContext).localActive;
+  return useContext(RetainedPanelLocalActiveContext);
 }
 
 interface RetainedPanelProps {
@@ -40,11 +33,13 @@ export function RetainedPanelActivity({
   localActive = active,
 }: RetainedPanelActivityProps) {
   const parentActive = useRetainedPanelActive();
-  const value = useMemo(
-    () => ({ active: parentActive && active, localActive }),
-    [active, localActive, parentActive],
+  return (
+    <RetainedPanelActiveContext value={parentActive && active}>
+      <RetainedPanelLocalActiveContext value={localActive}>
+        {children}
+      </RetainedPanelLocalActiveContext>
+    </RetainedPanelActiveContext>
   );
-  return <RetainedPanelActivityContext value={value}>{children}</RetainedPanelActivityContext>;
 }
 
 /**

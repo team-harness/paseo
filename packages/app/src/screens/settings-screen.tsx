@@ -135,12 +135,7 @@ import {
   usePluginExecutionApprovalBypass,
   usePluginExecutionBypassDisableUnsaved,
 } from "@/plugins/execution-approval";
-import {
-  PluginGalleryMenu,
-  PluginGalleryPage,
-  PluginPage,
-  type PluginPageSubject,
-} from "@/plugins/gallery";
+import { choosePluginHost } from "@/plugins/gallery";
 import { HostVoicePage } from "@/screens/settings/voice/voice-page";
 import ProjectsScreen from "@/screens/projects-screen";
 import ProjectSettingsScreen from "@/screens/project-settings-screen";
@@ -159,6 +154,7 @@ import {
 } from "@/desktop/hooks/use-enable-built-in-daemon-option";
 import {
   buildClientHostSettingsRoute,
+  buildPluginsRoute,
   buildSettingsHostSectionRoute,
   buildSettingsSectionRoute,
   type HostSectionSlug,
@@ -170,6 +166,7 @@ import {
   useSettingsSidebarScroll,
 } from "@/navigation/settings-presentation";
 import {
+  leaveRemovedHostSettings,
   openProviderSettings,
   returnFromSettings,
   type SettingsView,
@@ -277,8 +274,6 @@ function renderHostSettingsContent(view: Extract<SettingsView, { kind: "host" }>
       return <HostUsagePage serverId={view.serverId} />;
     case "terminals":
       return <HostTerminalsPage serverId={view.serverId} />;
-    case "plugins":
-      return <PluginGalleryPage serverId={view.serverId} />;
     case "devices":
       return <HostDevicesPage serverId={view.serverId} />;
     case "mcp-server":
@@ -923,7 +918,10 @@ function DesktopAppUpdateRow() {
 /**
  * Local daemon first, then remaining hosts in their existing order.
  */
-function useSortedHosts(hosts: HostProfile[], localServerId: string | null): HostProfile[] {
+function useSortedHosts(
+  hosts: HostProfile[],
+  localServerId: string | null,
+): readonly HostProfile[] {
   return useMemo(() => orderHostsLocalFirst(hosts, localServerId), [hosts, localServerId]);
 }
 
@@ -1033,7 +1031,7 @@ function SidebarHostSectionButton({
 
 interface HostPickerProps {
   activeServerId: string | null;
-  sortedHosts: HostProfile[];
+  sortedHosts: readonly HostProfile[];
   onSelectHost: (serverId: string) => void;
   onAddHost: () => void;
   enableBuiltInDaemonOption: EnableBuiltInDaemonOption;
@@ -1239,7 +1237,6 @@ function SettingsSidebar({
   if (view.kind === "host") selectedHostSection = view.section;
   if (view.kind === "project") selectedHostSection = "projects";
   if (view.kind === "provider") selectedHostSection = "providers";
-  if (view.kind === "plugin" || view.kind === "pluginListing") selectedHostSection = "plugins";
 
   const sidebarBody = (
     <>
@@ -1426,7 +1423,6 @@ function SettingsDetailPane({
   isCompactLayout,
   detailTitle,
   detailActions,
-  detailWidth,
   onBack,
   onRegisterBeforeLeave,
   content,
@@ -1435,7 +1431,6 @@ function SettingsDetailPane({
   isCompactLayout: boolean;
   detailTitle: string | undefined;
   detailActions: React.ReactNode;
-  detailWidth: React.ComponentProps<typeof PageLayout>["width"];
   onBack: () => void;
   onRegisterBeforeLeave: (guard: SettingsBeforeLeaveGuard | null) => void;
   content: React.ReactNode;
@@ -1465,7 +1460,6 @@ function SettingsDetailPane({
             title={pageTitle}
             onBack={isCompactLayout ? onBack : undefined}
             actions={detailActions}
-            width={detailWidth}
             titleTestID={isCompactLayout ? undefined : "settings-detail-header-title"}
             testID={isCompactLayout ? undefined : "settings-detail-scroll-body"}
           >
@@ -1513,13 +1507,7 @@ export default function SettingsScreen({ view, onContentLayout }: SettingsScreen
   // The host the four sections scope to: the host on the active view, otherwise
   // the picker choice, otherwise the connected local daemon, otherwise the first host.
   const activeHostServerId = useMemo(() => {
-    if (
-      view.kind === "host" ||
-      view.kind === "project" ||
-      view.kind === "plugin" ||
-      view.kind === "pluginListing" ||
-      view.kind === "provider"
-    )
+    if (view.kind === "host" || view.kind === "project" || view.kind === "provider")
       return view.serverId;
     return resolveActiveHostServerId({
       selectedServerId: selectedSettingsHostServerId,
@@ -1643,6 +1631,13 @@ export default function SettingsScreen({ view, onContentLayout }: SettingsScreen
       ) {
         return;
       }
+      if (section === "plugins") {
+        guardNavigation(() => {
+          choosePluginHost(activeHostServerId);
+          navigateRoute(buildPluginsRoute());
+        });
+        return;
+      }
       const target = buildSettingsHostSectionRoute(activeHostServerId, section);
       guardNavigation(() => navigateRoute(target));
     },
@@ -1658,13 +1653,8 @@ export default function SettingsScreen({ view, onContentLayout }: SettingsScreen
   );
 
   const handleHostRemoved = useCallback(() => {
-    const target = buildSettingsSectionRoute("hosts");
-    if (isCompactLayout) {
-      router.dismissTo(target);
-    } else {
-      router.replace(target);
-    }
-  }, [isCompactLayout, router]);
+    leaveRemovedHostSettings({ isCompact: isCompactLayout });
+  }, [isCompactLayout]);
 
   const handleBackFromDetail = useCallback(() => {
     guardNavigation(() => {
@@ -1689,20 +1679,7 @@ export default function SettingsScreen({ view, onContentLayout }: SettingsScreen
     guardNavigation(() => returnFromSettings({ kind: "root" }, { canOpenSidebar }));
   }, [guardNavigation, isCompactLayout, sortedHosts.length]);
 
-  // A plugin's page draws its own header; the compact back header names the plugin.
-  const pluginPage = useMemo((): { serverId: string; subject: PluginPageSubject } | null => {
-    if (view.kind === "plugin")
-      return {
-        serverId: view.serverId,
-        subject: { kind: "installed", pluginId: view.pluginId, screenId: view.screenId },
-      };
-    if (view.kind === "pluginListing")
-      return { serverId: view.serverId, subject: { kind: "listing", listingId: view.listingId } };
-    return null;
-  }, [view]);
   const detailTitle = ((): string | undefined => {
-    // The plugin page heads itself with the plugin's name and icon.
-    if (pluginPage) return undefined;
     if (view.kind === "host") {
       const item = HOST_SECTION_ITEMS.find((s) => s.id === view.section);
       return item ? t(item.labelKey) : undefined;
@@ -1721,16 +1698,11 @@ export default function SettingsScreen({ view, onContentLayout }: SettingsScreen
     return undefined;
   })();
 
-  const pluginGalleryServerId =
-    view.kind === "host" && view.section === "plugins" ? view.serverId : null;
   const devicesServerId = view.kind === "host" && view.section === "devices" ? view.serverId : null;
   const detailActions = useMemo(() => {
-    if (pluginGalleryServerId) return <PluginGalleryMenu serverId={pluginGalleryServerId} />;
     if (devicesServerId) return <PairDeviceHeaderAction serverId={devicesServerId} />;
     return undefined;
-  }, [devicesServerId, pluginGalleryServerId]);
-  // The gallery and a plugin's page share one width, so opening a plugin keeps the page edges put.
-  const detailWidth = pluginGalleryServerId || pluginPage ? "wide" : "default";
+  }, [devicesServerId]);
 
   const aboutDiagnostics = useMemo(
     () => ({
@@ -1743,14 +1715,6 @@ export default function SettingsScreen({ view, onContentLayout }: SettingsScreen
   );
 
   const content: ReactNode = (() => {
-    if (pluginPage)
-      return (
-        <PluginPage
-          serverId={pluginPage.serverId}
-          subject={pluginPage.subject}
-          onBack={handleBackFromDetail}
-        />
-      );
     if (view.kind === "clientHost") {
       return (
         <ClientHostDetailPage
@@ -1894,7 +1858,6 @@ export default function SettingsScreen({ view, onContentLayout }: SettingsScreen
           isCompactLayout={isCompactLayout}
           detailTitle={detailTitle}
           detailActions={detailActions}
-          detailWidth={detailWidth}
           onBack={handleBackFromDetail}
           onRegisterBeforeLeave={registerBeforeLeave}
           content={content}
