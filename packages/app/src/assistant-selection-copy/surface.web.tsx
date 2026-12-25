@@ -16,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { getOverlayRoot, useGlobalOverlayLayer } from "@/lib/overlay-root";
 import { createAssistantSelectionClipboardContent } from "./content.web";
+import { createPromptSelectionText } from "./prompt-selection.web";
 
 interface AssistantSelectionCopySurfaceProps {
   children: ReactNode;
@@ -50,7 +51,15 @@ export function AssistantSelectionCopySurface({
   const [selectionAction, setSelectionAction] = useState<SelectionAction | null>(null);
   const overlayLayer = useGlobalOverlayLayer("floating", selectionAction !== null);
   const handleCopy = useCallback((event: ClipboardEvent<HTMLDivElement>) => {
-    const content = createAssistantSelectionClipboardContent(window.getSelection());
+    const selection = window.getSelection();
+    const promptText = createPromptSelectionText(selection);
+    if (promptText !== null) {
+      event.preventDefault();
+      event.clipboardData.setData("text/plain", promptText);
+      return;
+    }
+
+    const content = createAssistantSelectionClipboardContent(selection);
     if (!content) {
       return;
     }

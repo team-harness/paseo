@@ -4471,6 +4471,48 @@ test("the provider's terminal for a run bound to an already finalized turn settl
   }
 }, 10_000);
 
+test("a canceled foreground turn asks for no attention, and the next completed turn does", async () => {
+  const fixture = await createControlledInterruptFixture({
+    name: "cancel-attention",
+    agentId: "00000000-0000-4000-8000-000000000310",
+    turnId: "canceled-foreground-turn",
+    interrupt: async (session) => {
+      session.pushEvent({
+        type: "turn_canceled",
+        provider: session.provider,
+        reason: "interrupted",
+        turnId: "canceled-foreground-turn",
+      });
+    },
+  });
+
+  try {
+    await fixture.startForegroundRun();
+
+    await expect(fixture.manager.cancelAgentRun(fixture.agentId)).resolves.toEqual({
+      status: "settled",
+    });
+    expect(fixture.manager.getAgent(fixture.agentId)).toMatchObject({
+      lifecycle: "idle",
+      attention: { requiresAttention: false },
+    });
+
+    const running = waitForAgentLifecycle(fixture.manager, fixture.agentId, "running");
+    fixture.session.pushEvent({ type: "turn_started", provider: "codex", turnId: "next-turn" });
+    await running;
+    const settled = waitForAgentLifecycle(fixture.manager, fixture.agentId, "idle");
+    fixture.session.pushEvent({ type: "turn_completed", provider: "codex", turnId: "next-turn" });
+    await settled;
+
+    expect(fixture.manager.getAgent(fixture.agentId)?.attention).toMatchObject({
+      requiresAttention: true,
+      attentionReason: "finished",
+    });
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
 test("listProviderAvailability uses registered client keys, including custom providers", async () => {
   const customClient: AgentClient = {
     provider: "zai",
@@ -4804,6 +4846,7 @@ test("gates project-resource approval by trusted workspaceId across session boun
     providerHandleId: "imported-untrusted",
     cwd: workdir,
     workspaceId: "untrusted",
+    assertWorkspaceActive: async () => {},
   });
   expect(client.launchContexts[4]?.approveProjectResources).toBeUndefined();
 
@@ -7004,6 +7047,7 @@ test("importProviderSession reports the defaults the session launched with, not 
     providerHandleId: "thread-selected",
     cwd: workdir,
     workspaceId: "ws-imported",
+    assertWorkspaceActive: async () => {},
   });
 
   expect(imported.effectiveOptions).toEqual({ service_tier: "default" });
@@ -7041,6 +7085,7 @@ test("importProviderSession preserves the native model instead of applying the n
     providerHandleId: "native-session",
     cwd: workdir,
     workspaceId: "import-model",
+    assertWorkspaceActive: async () => {},
   });
   await manager.flush();
 
@@ -7149,6 +7194,7 @@ test("importProviderSession imports the selected session without listing and pub
     providerHandleId: "thread-selected",
     cwd: workdir,
     workspaceId: "ws-imported",
+    assertWorkspaceActive: async () => {},
   });
 
   expect(client.listCalls).toBe(0);
@@ -7245,6 +7291,7 @@ test.each([
       providerHandleId: id,
       cwd: workdir,
       workspaceId: "ws-codex-import",
+      assertWorkspaceActive: async () => {},
     });
     try {
       expect((await storage.get(imported.id))?.title).toBe(expected);
@@ -7302,6 +7349,7 @@ test.each([
         providerHandleId: sessionFile,
         cwd: workdir,
         workspaceId: "ws-pi-import-title",
+        assertWorkspaceActive: async () => {},
       });
       agentId = imported.id;
       expect((await storage.get(agentId))?.title).toBe(expectedTitle);
@@ -12047,19 +12095,34 @@ test("turns an agent starts on its own keep its finish unread until it is read",
     workspaceId: undefined,
   });
 
-  async function runAutonomousTurn(turnId: string): Promise<void> {
+  async function runAutonomousTurn(
+    turnId: string,
+    outcome: "turn_completed" | "turn_canceled" = "turn_completed",
+  ): Promise<void> {
     const running = waitForAgentLifecycle(manager, agent.id, "running");
     client.session.pushEvent({ type: "turn_started", provider: "codex", turnId });
     await running;
     const idle = waitForAgentLifecycle(manager, agent.id, "idle");
-    client.session.pushEvent({ type: "turn_completed", provider: "codex", turnId });
+    client.session.pushEvent(
+      outcome === "turn_canceled"
+        ? { type: outcome, provider: "codex", turnId, reason: "interrupted" }
+        : { type: outcome, provider: "codex", turnId },
+    );
     await idle;
   }
+
+  await runAutonomousTurn("clean-stop", "turn_canceled");
+  expect(manager.getAgent(agent.id)?.attention).toEqual({ requiresAttention: false });
+  expect(attention).toHaveLength(0);
 
   // A background task's output wakes the agent three times while nobody reads it.
   await runAutonomousTurn("wake-1");
   await runAutonomousTurn("wake-2");
   await runAutonomousTurn("wake-3");
+  await runAutonomousTurn("unread-stop", "turn_canceled");
+  expect(manager.getAgent(agent.id)?.attention.attentionTimestamp).toEqual(
+    attention[0]?.attentionTimestamp,
+  );
   // Each finish is reported, and all three belong to the same unread finish.
   const unreadFinish = attention[0]?.attentionTimestamp;
   expect(unreadFinish).toBeInstanceOf(Date);
@@ -19865,6 +19928,7 @@ test("importProviderSession keeps the stats the provider reported with its histo
     providerHandleId: "thread-selected",
     cwd: workdir,
     workspaceId: "ws-imported",
+    assertWorkspaceActive: async () => {},
   });
 
   expect(imported.sessionMetrics).toEqual(sessionMetrics);
@@ -20013,6 +20077,7 @@ test("a wrapped open rejects on every path for a provider that does not apply wr
       providerHandleId: "native",
       cwd: workdir,
       workspaceId: "import",
+      assertWorkspaceActive: async () => {},
     }),
   ).rejects.toMatchObject(unsupported);
   await expect(manager.reloadAgentSession(created.id)).rejects.toMatchObject(unsupported);

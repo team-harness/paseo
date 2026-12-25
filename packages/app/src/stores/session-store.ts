@@ -2,6 +2,7 @@ import equal from "fast-deep-equal";
 import { create } from "zustand";
 import { subscribeWithSelector } from "zustand/middleware";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import type { AccessAccountSummary } from "@getpaseo/protocol/access";
 import type { ViewedTimelineOwner } from "@/timeline/viewed-timeline-sync";
 import type { AgentDirectoryEntry } from "@/types/agent-directory";
 import {
@@ -741,6 +742,8 @@ export interface SessionState {
 
   // Server metadata (from server_info handshake)
   serverInfo: DaemonServerInfo | null;
+  /** The accounts on this host as it last listed them, null while that is not known yet. */
+  accounts: readonly AccessAccountSummary[] | null;
 
   // Hydration status
   hasHydratedAgents: boolean;
@@ -829,6 +832,7 @@ interface SessionStoreActions {
   updateSessionClient: (serverId: string, client: DaemonClient, clientGeneration?: number) => void;
   setViewedTimelineSync: (serverId: string, sync: ViewedTimelineOwner | null) => void;
   updateSessionServerInfo: (serverId: string, info: DaemonServerInfo) => void;
+  setAccounts: (serverId: string, accounts: readonly AccessAccountSummary[]) => void;
 
   // Audio state
   setIsPlayingAudio: (serverId: string, playing: boolean) => void;
@@ -1026,6 +1030,7 @@ function createInitialSessionState(
     clientGeneration,
     viewedTimelineSync: null,
     serverInfo: null,
+    accounts: null,
     hasHydratedAgents: false,
     hasHydratedWorkspaces: false,
     hasWorkspaceDirectorySnapshot: false,
@@ -1292,6 +1297,19 @@ export const useSessionStore = create<SessionStore>()(
               ...prev.sessions,
               [serverId]: { ...session, viewedTimelineSync },
             },
+          };
+        });
+      },
+
+      setAccounts: (serverId, accounts) => {
+        set((prev) => {
+          const session = prev.sessions[serverId];
+          if (!session) {
+            return prev;
+          }
+          return {
+            ...prev,
+            sessions: { ...prev.sessions, [serverId]: { ...session, accounts } },
           };
         });
       },

@@ -151,6 +151,7 @@ import {
   type PaseoToolHostDependencies,
 } from "./agent/tools/paseo-tools.js";
 import type { PaseoToolRuntimeContext } from "./agent/tools/types.js";
+import { providerInstancesSchema } from "./agent/provider-instances/index.js";
 import { createAgentProviderRuntime } from "./agent/provider-runtime.js";
 import { PROVIDER_BACKGROUND_REFRESH_INTERVAL_MS } from "./agent/provider-refresh-schedule.js";
 import { bootstrapWorkspaceRegistries } from "./workspace-registry-bootstrap.js";
@@ -693,6 +694,7 @@ export async function createPaseoDaemon(
         creationStoreSchema,
         messageReceiptsSchema,
         agentStorageSchema,
+        providerInstancesSchema,
       ],
       logger: rootLogger.child({ module: "database" }),
     });
@@ -1023,7 +1025,7 @@ async function assemblePaseoDaemon({
             : {}),
           ...(sanitizedHeaders ? { headers: sanitizedHeaders } : {}),
         },
-        authenticate: (conn) => pluginRuntime.authenticateAccess(conn),
+        authenticate: pluginRuntime.accessAuthenticators.authenticate,
         resolveIdentity: (identity) => accessService.resolvePluginAuthenticatedAccount(identity),
       });
       if (auth.kind === "abstain") return auth;
@@ -1245,6 +1247,7 @@ async function assemblePaseoDaemon({
     }
   });
   const workspaceProvisioning = createWorkspaceProvisioningService({
+    getArchivingAt: (id) => workspaceArchiveOperations.getArchivingAt(id),
     paseoHome: config.paseoHome,
     unarchiveWorkspaceAgents: (request) =>
       unarchiveWorkspaceAgents({
@@ -1263,6 +1266,7 @@ async function assemblePaseoDaemon({
   });
   const agentProviderRuntime = await createAgentProviderRuntime({
     paseoHome: config.paseoHome,
+    database,
     logger,
     snapshotManager: {
       refreshTimeoutMs: config.providerCatalogRefreshTimeoutMs,

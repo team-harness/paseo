@@ -59,6 +59,10 @@ vi.mock("@/components/status-ring", () => ({
   StatusRing: () => <span data-testid="status-ring" />,
 }));
 
+vi.mock("@/components/status-ring/waiting", () => ({
+  StatusWaitingRing: () => <span data-testid="waiting-ring" />,
+}));
+
 vi.mock("lucide-react-native", () => ({
   Check: () => <span />,
   CircleAlert: () => <span />,
@@ -80,6 +84,11 @@ vi.mock("@/panels/register-panels", () => ({
 
 vi.mock("@/panels/panel-registry", () => ({
   getPanelRegistration: vi.fn(),
+}));
+
+vi.mock("@/stores/draft-store", () => ({
+  hasUnsavedDraft: () => false,
+  useDraftStore: () => false,
 }));
 
 vi.mock("@/panels/panel-instance-attributes", () => ({
@@ -133,11 +142,9 @@ describe("WorkspaceTabIcon", () => {
     });
 
     expect(container.querySelector('[data-testid="status-ring"]')).not.toBeNull();
-    expect(
-      container
-        .querySelector('[data-testid="workspace-tab-running-indicator"]')
-        ?.getAttribute("aria-label"),
-    ).toBe("Agent running");
+    expect(container.querySelector('[role="progressbar"]')?.getAttribute("aria-label")).toBe(
+      "Agent running",
+    );
 
     act(() => {
       root?.render(<WorkspaceTabIcon presentation={presentation("failed")} backdrop="surface0" />);
