@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `6de7255c6edc0fae0cf61a1e425be701e70c9995`，同步于 2026-12-24。
-- 最近同步 merge commit：`74c834fc06dec88be32afa87fe91d6c28a6b1ca4`，同步于 2026-12-24。
+- 最近同步基线：`upstream/main` = `5d3909a5b4f1fa45b10e9c94601bcbe737910567`，同步于 2026-12-25。
+- 最近同步 merge commit：`75270a7ef496f5cb1a8f935fc05e9d473c9a7e9f`，同步于 2026-12-25。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-25 · `upstream/main` `5d3909a5b` / `0.22.4`
+
+- 合入 `6de7255c6` 之后的 51 个提交。上游统一了输入框和已发送消息的命令、技能及文件标记，调整了设备接入、Provider 设置和实例存储，修复了 Claude 消息路由及异常退出后子 Agent 的运行状态。Workflows 升至 `0.3.0`。
+- 采用上游 PromptLanguage、面板可见性订阅和聊天搜索辅助函数，保留 fork 的标签阅读位置、选区引用、只读分享、Prompt Library、完整用户消息历史及 100 条分页。聊天搜索测试用 120 轮对话验证跨页命中。会话范围规则、状态汇总和独立 Android 安装身份继续保留。本轮没有下线 fork 功能。
+- 修复工作区标签测试的等待状态环、草稿依赖与无障碍断言，并让命令编辑器的撤销测试在 macOS 使用 Command+Z。npm ci、Server、CLI、Workflows、音频组件、桌面主进程编译、Web 导出、全仓类型检查、Lint 和格式检查通过。
+- 定向测试通过 1,555 项，含 App 566 项、Server/Client/Protocol 893 项、Workflows 86 项和 Chromium 端到端测试 10 项，另有 1 项跳过。按 `flake.lock` 重算 Nix 依赖哈希。静态审查工具不可用，使用源码、双亲差异、Git 空白检查和定向测试复核。
+- 按用户此前指定的范围执行源码同步、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-24 · `upstream/main` `6de7255c6` / `0.22.4`
 
