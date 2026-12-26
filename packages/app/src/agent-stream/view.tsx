@@ -14,6 +14,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { useShallow } from "zustand/react/shallow";
 import {
   View,
   Text,
@@ -144,6 +145,7 @@ import {
 import { shareChatHistory } from "@/chat-share/upload";
 import { formatChatShareErrorMessage } from "@/chat-share/error-message";
 import { useStreamHistoryWindow } from "./use-stream-history-window";
+import { PluginCodeBlockSurface } from "@/plugins/code-block-renderers";
 import { PluginTimelineItemView, useInstalledTimelineTransform } from "@/plugins/timeline";
 import { PluginChatFooterItems, useInsidePluginChatFooter } from "@/plugins/chat-footer-items";
 import { useInstalledPlugins } from "@/plugins/registry";
@@ -200,6 +202,14 @@ function scrollToTimelineTail(input: {
  * turn's last row. The rail runs through the gaps between them so the turn reads as one block.
  */
 type TurnIndent = "none" | "openedHost" | "nested" | "lastNested";
+
+function completedFooterIds(rows: StreamLayoutItem[]): Set<string> {
+  const ids = new Set<string>();
+  for (const row of rows) {
+    if (row.completedFooter) ids.add(row.completedFooter.itemId);
+  }
+  return ids;
+}
 
 function renderStreamItemWithTurnFooter(input: {
   content: ReactNode;
@@ -476,6 +486,30 @@ const AGENT_CAPABILITY_FLAG_KEYS: (keyof AgentCapabilityFlags)[] = [
 
 const EMPTY_STREAM_HEAD: StreamItem[] = [];
 
+/** The workspace the stream is mounted in, else the one its agent record names. */
+function resolveStreamWorkspaceId({
+  context,
+  workspace,
+}: Pick<AgentStreamViewProps, "context" | "workspace">) {
+  return workspace?.workspaceId ?? context.workspaceId;
+}
+
+/**
+ * Where the stream's code blocks are. A read-only stream is a provider subagent's transcript,
+ * whose ID names no agent, so its blocks are only in the workspace.
+ */
+function codeBlockPlace({
+  agentId,
+  context,
+  workspace,
+  readOnly,
+}: Pick<AgentStreamViewProps, "agentId" | "context" | "workspace" | "readOnly">) {
+  return {
+    workspaceId: resolveStreamWorkspaceId({ context, workspace }),
+    agentId: readOnly ? undefined : agentId,
+  };
+}
+
 function useRetainedValue<T>(value: T, active: boolean): T {
   const retainedRef = useRef(value);
   if (active) {
@@ -693,6 +727,7 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       (state) => state.sessions[resolvedServerId]?.agentTimelineHasNewer.get(agentId) === true,
     );
 
+    const workspaceId = resolveStreamWorkspaceId({ context, workspace });
     const workspaceRoot = context.cwd?.trim() || "";
     const agentHistoryPagination = useLoadOlderAgentHistory({
       serverId: resolvedServerId,
@@ -1012,16 +1047,14 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         streamRenderStrategy,
       ],
     );
-    const timestampAssistantIds = useMemo(() => {
-      const ids = new Set<string>();
-      for (const layoutItem of [...streamLayout.history, ...streamLayout.liveHead]) {
-        if (layoutItem.completedFooter) ids.add(layoutItem.completedFooter.itemId);
-      }
-      if (streamLayout.auxiliaryTurnFooter) {
-        ids.add(streamLayout.auxiliaryTurnFooter.itemId);
-      }
-      return ids;
-    }, [streamLayout]);
+    const historyTimestampIds = useMemo(
+      () => completedFooterIds(streamLayout.history),
+      [streamLayout.history],
+    );
+    // Streaming deltas replace the live rows. Only a change in footer ownership should
+    // invalidate the row renderer, including when a live footer belongs to a history message.
+    const liveTimestampIds = useShallow(completedFooterIds)(streamLayout.liveHead);
+    const auxiliaryTimestampId = streamLayout.auxiliaryTurnFooter?.itemId;
     const handleTimelineHistoryLoadError = useCallback(() => {
       toast?.error(t("agentStream.historyLoadFailed"));
     }, [t, toast]);
@@ -1172,44 +1205,55 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       ],
     );
 
+    const renderWithFileLinks = useCallback(
+      (children: ReactNode) => (
+        <AssistantFileLinkResolverProvider
+          client={client}
+          serverId={resolvedServerId}
+          workspace={workspace}
+          workspaceRoot={workspaceRoot}
+          onOpenWorkspaceFile={handleInlinePathPress}
+          toast={toast}
+        >
+          {children}
+        </AssistantFileLinkResolverProvider>
+      ),
+      [client, handleInlinePathPress, resolvedServerId, toast, workspace, workspaceRoot],
+    );
+
     const renderAssistantMessageItem = useCallback(
       (layoutItem: StreamLayoutItem, item: Extract<StreamItem, { kind: "assistant_message" }>) => {
-        return (
-          <AssistantFileLinkResolverProvider
-            client={client}
-            serverId={resolvedServerId}
-            workspace={workspace}
-            workspaceRoot={workspaceRoot}
-            onOpenWorkspaceFile={handleInlinePathPress}
-            toast={toast}
-          >
-            <ChatFindExpansion messageId={getStreamItemMessageId(item)}>
-              {(renderFullContent) => (
-                <AssistantMessage
-                  renderFullContent={renderFullContent}
-                  occurrenceKey={createAssistantImageOccurrenceKey({ agentId, itemId: item.id })}
-                  message={item.text}
-                  timestamp={item.timestamp.getTime()}
-                  showTimestamp={timestampAssistantIds.has(item.id)}
-                  workspaceRoot={workspaceRoot}
-                  serverId={resolvedServerId}
-                  client={client}
-                  spacing={layoutItem.assistantSpacing}
-                  phase={layoutItem.phase}
-                />
-              )}
-            </ChatFindExpansion>
-          </AssistantFileLinkResolverProvider>
+        return renderWithFileLinks(
+          <ChatFindExpansion messageId={getStreamItemMessageId(item)}>
+            {(renderFullContent) => (
+              <AssistantMessage
+                renderFullContent={renderFullContent}
+                occurrenceKey={createAssistantImageOccurrenceKey({ agentId, itemId: item.id })}
+                message={item.text}
+                timestamp={item.timestamp.getTime()}
+                showTimestamp={
+                  historyTimestampIds.has(item.id) ||
+                  liveTimestampIds.has(item.id) ||
+                  auxiliaryTimestampId === item.id
+                }
+                workspaceRoot={workspaceRoot}
+                serverId={resolvedServerId}
+                client={client}
+                spacing={layoutItem.assistantSpacing}
+                phase={layoutItem.phase}
+              />
+            )}
+          </ChatFindExpansion>,
         );
       },
       [
         agentId,
         client,
-        handleInlinePathPress,
+        renderWithFileLinks,
         resolvedServerId,
-        timestampAssistantIds,
-        workspace,
-        toast,
+        historyTimestampIds,
+        liveTimestampIds,
+        auxiliaryTimestampId,
         workspaceRoot,
       ],
     );
@@ -1399,8 +1443,13 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
             );
 
           case "plugin":
-            return (
-              <PluginTimelineItemView agentId={agentId} item={item} serverId={resolvedServerId} />
+            return renderWithFileLinks(
+              <PluginTimelineItemView
+                agentId={agentId}
+                workspaceId={workspaceId}
+                item={item}
+                serverId={resolvedServerId}
+              />,
             );
 
           default:
@@ -1412,8 +1461,10 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
         renderUserMessageItem,
         renderAssistantMessageItem,
         renderToolCallItem,
+        renderWithFileLinks,
         setTurnExpanded,
         resolvedServerId,
+        workspaceId,
       ],
     );
 
@@ -1577,9 +1628,13 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
     const pluginFooters = useMemo(
       () =>
         !readOnly && !insideChatFooter && hasChatFooterItems ? (
-          <PluginChatFooterItems agentId={agentId} serverId={resolvedServerId} />
+          <PluginChatFooterItems
+            agentId={agentId}
+            workspaceId={workspaceId}
+            serverId={resolvedServerId}
+          />
         ) : null,
-      [readOnly, insideChatFooter, hasChatFooterItems, agentId, resolvedServerId],
+      [readOnly, insideChatFooter, hasChatFooterItems, agentId, workspaceId, resolvedServerId],
     );
     const renderLiveAuxiliary = useCallback<StreamSegmentRenderers["renderLiveAuxiliary"]>(
       () =>
@@ -1642,82 +1697,87 @@ const AgentStreamViewComponent = forwardRef<AgentStreamViewHandle, AgentStreamVi
       [effectiveStreamItems, effectiveStreamHead],
     );
     return (
-      <ChatFind
-        agentId={agentId}
+      <PluginCodeBlockSurface
         serverId={resolvedServerId}
-        epoch={timelineEpoch}
-        rewindSeq={timelineRewindSeq}
-        items={findItems}
-        viewportRef={viewportRef}
-        revealLoadedMessage={revealLoadedMessage}
-        visibleMessageIds={mountedMessageIds}
+        {...codeBlockPlace({ agentId, context, workspace, readOnly })}
       >
-        <ToolCallSheetProvider>
-          <AssistantSelectionCopySurface
-            style={stylesheet.container}
-            onQuoteSelection={onQuoteSelection}
-          >
-            <MessageOuterSpacingProvider disableOuterSpacing>
-              <ToolCallExpansionContext.Provider value={toolCallExpansion}>
-                <UserMessageExpansionContext.Provider value={userMessageExpansion}>
-                  {streamRenderStrategy.render({
-                    readingRowReplacements: presentation.readingRowReplacements,
-                    agentId,
-                    segments: renderModel.segments,
-                    historyRowRevision,
-                    liveHeadRowRevision: expandedToolCallGroups,
-                    boundary,
-                    renderers,
-                    listEmptyComponent,
-                    pluginFooters,
-                    viewportRef,
-                    routeBottomAnchorRequest,
-                    isAuthoritativeHistoryReady,
-                    isInitialHistoryLoading,
-                    revealInitialHistory,
-                    suppressInitialHide,
-                    onInitialHistoryVisibilityChange,
-                    onNearBottomChange: nearBottom.set,
-                    onReadingPositionChange: handleReadingPositionChange,
-                    onNearHistoryStart: loadOlder,
-                    isLoadingOlderHistory: isLoadingOlder,
-                    hasOlderHistory: hasOlder,
-                    olderHistoryProgressKey: progressKey,
-                    scrollEnabled: streamScrollEnabled,
-                    listStyle: stylesheet.list,
-                    baseListContentContainerStyle: isMobile
-                      ? stylesheet.listContentContainerCompact
-                      : stylesheet.listContentContainerWide,
-                    forwardListContentContainerStyle: stylesheet.forwardListContentContainer,
-                    contentMaxWidth,
-                    outlineInset,
-                    bottomOverlayInset,
-                  })}
-                </UserMessageExpansionContext.Provider>
-              </ToolCallExpansionContext.Provider>
-            </MessageOuterSpacingProvider>
-            {outlineInset > 0 && chatOutline.prompts.length >= 2 ? (
-              <ChatOutlineRail
-                prompts={chatOutline.prompts}
-                activePrompt={chatOutline.activePrompt}
-                onJumpToPrompt={chatOutline.jumpToPrompt}
+        <ChatFind
+          agentId={agentId}
+          serverId={resolvedServerId}
+          epoch={timelineEpoch}
+          rewindSeq={timelineRewindSeq}
+          items={findItems}
+          viewportRef={viewportRef}
+          revealLoadedMessage={revealLoadedMessage}
+          visibleMessageIds={mountedMessageIds}
+        >
+          <ToolCallSheetProvider>
+            <AssistantSelectionCopySurface
+              style={stylesheet.container}
+              onQuoteSelection={onQuoteSelection}
+            >
+              <MessageOuterSpacingProvider disableOuterSpacing>
+                <ToolCallExpansionContext.Provider value={toolCallExpansion}>
+                  <UserMessageExpansionContext.Provider value={userMessageExpansion}>
+                    {streamRenderStrategy.render({
+                      readingRowReplacements: presentation.readingRowReplacements,
+                      agentId,
+                      segments: renderModel.segments,
+                      historyRowRevision,
+                      liveHeadRowRevision: expandedToolCallGroups,
+                      boundary,
+                      renderers,
+                      listEmptyComponent,
+                      pluginFooters,
+                      viewportRef,
+                      routeBottomAnchorRequest,
+                      isAuthoritativeHistoryReady,
+                      isInitialHistoryLoading,
+                      revealInitialHistory,
+                      suppressInitialHide,
+                      onInitialHistoryVisibilityChange,
+                      onNearBottomChange: nearBottom.set,
+                      onReadingPositionChange: handleReadingPositionChange,
+                      onNearHistoryStart: loadOlder,
+                      isLoadingOlderHistory: isLoadingOlder,
+                      hasOlderHistory: hasOlder,
+                      olderHistoryProgressKey: progressKey,
+                      scrollEnabled: streamScrollEnabled,
+                      listStyle: stylesheet.list,
+                      baseListContentContainerStyle: isMobile
+                        ? stylesheet.listContentContainerCompact
+                        : stylesheet.listContentContainerWide,
+                      forwardListContentContainerStyle: stylesheet.forwardListContentContainer,
+                      contentMaxWidth,
+                      outlineInset,
+                      bottomOverlayInset,
+                    })}
+                  </UserMessageExpansionContext.Provider>
+                </ToolCallExpansionContext.Provider>
+              </MessageOuterSpacingProvider>
+              {outlineInset > 0 && chatOutline.prompts.length >= 2 ? (
+                <ChatOutlineRail
+                  prompts={chatOutline.prompts}
+                  activePrompt={chatOutline.activePrompt}
+                  onJumpToPrompt={chatOutline.jumpToPrompt}
+                />
+              ) : null}
+              <ScrollToBottomButton
+                nearBottom={nearBottom}
+                isTimelineDetached={isTimelineDetached}
+                bottomOffset={scrollToBottomOffset}
+                onPress={scrollToBottom}
               />
-            ) : null}
-            <ScrollToBottomButton
-              nearBottom={nearBottom}
-              isTimelineDetached={isTimelineDetached}
-              bottomOffset={scrollToBottomOffset}
-              onPress={scrollToBottom}
-            />
-          </AssistantSelectionCopySurface>
-          {renderChatShareRangeSheet({
-            selection: shareRangeSelection,
-            header: shareRangeHeader,
-            onClose: closeShareRangeSelection,
-            onSelect: handleShareBoundarySelected,
-          })}
-        </ToolCallSheetProvider>
-      </ChatFind>
+            </AssistantSelectionCopySurface>
+            {renderChatShareRangeSheet({
+              selection: shareRangeSelection,
+              header: shareRangeHeader,
+              onClose: closeShareRangeSelection,
+              onSelect: handleShareBoundarySelected,
+            })}
+          </ToolCallSheetProvider>
+        </ChatFind>
+      </PluginCodeBlockSurface>
     );
   },
 );

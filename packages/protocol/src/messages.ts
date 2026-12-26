@@ -4826,6 +4826,9 @@ export const ServerInfoStatusPayloadSchema = z
         pluginAuthentication: z.boolean().optional(),
         // COMPAT(providerInstances): added in v0.23.0, remove gate after 2027-06-22.
         providerInstances: z.boolean().optional(),
+        // COMPAT(providerOrder): added in v0.23.0, remove gate after 2027-06-25.
+        // The host lists providers by their `order`. Older hosts ignore it.
+        providerOrder: z.boolean().optional(),
         // COMPAT(providersSnapshotCwd): added in v0.3.2, remove gate after 2027-02-10.
         providersSnapshotCwd: z.boolean().optional(),
         // COMPAT(directorySync): added in v0.3.x, remove gate after 2027-02-12.
@@ -5124,6 +5127,10 @@ export const ServerInfoStatusPayloadSchema = z
         // as plain file-path text instead of vision blocks.
         uploadedImageAttachments: z.boolean().optional(),
         daemonAccounts: z.boolean().optional(),
+        // COMPAT(independentHostPassword): added in v0.23.0, remove gate after 2027-06-25.
+        // The host keeps its password and access control apart, so an owner can turn access
+        // control on or off while a password is set. Older hosts hold it on.
+        independentHostPassword: z.boolean().optional(),
       })
       .optional(),
   })
@@ -6696,6 +6703,8 @@ export const DaemonAuthPasswordSetResponseSchema = z.object({
   payload: z.object({
     requestId: z.string(),
     passwordConfigured: z.boolean(),
+    // The saved sign-in the host stored for the calling device during this change.
+    enrolledCredentialId: z.string().nullable().optional(),
     disconnectedSessionCount: z.number().int().nonnegative(),
   }),
 });
@@ -10027,6 +10036,7 @@ export const WSHelloMessageSchema = z.object({
       [CLIENT_CAPS.helloRejection]: z.boolean().optional(),
       [CLIENT_CAPS.evolvableHelloRejection]: z.boolean().optional(),
       [CLIENT_CAPS.deviceAuth]: z.boolean().optional(),
+      [CLIENT_CAPS.keepsHostPassword]: z.boolean().optional(),
       pushNotifications: z.boolean().optional(),
       [CLIENT_CAPS.explicitEventSubscriptions]: z.boolean().optional(),
       [CLIENT_CAPS.allProviders]: z.boolean().optional(),

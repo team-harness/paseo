@@ -6,9 +6,10 @@ import { SheetHeaderMenuButton } from "@/components/adaptive-modal-sheet";
 import { SettingsRowMenu } from "@/components/settings";
 import { DropdownMenu, DropdownMenuContent } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
+import { TitleEditButton } from "@/components/ui/title-edit-button";
 import { useHostFeature } from "@/runtime/host-features";
 import type { ProviderEntry } from "./provider-config";
-import { readProviderView, type ProviderDetailState } from "./provider-detail";
+import { readProviderView, useRenamable, type ProviderDetailState } from "./provider-detail";
 import { useProviderMenu } from "./provider-menu";
 import { readProviderStatus } from "./provider-status";
 import { ProviderStatusLine } from "./provider-status-line";
@@ -41,6 +42,28 @@ export function ProviderHeaderStatus({
   );
 }
 
+/** The pencil after the name of a provider the user can rename. */
+export function ProviderHeaderRename({
+  serverId,
+  detail,
+  entry,
+}: {
+  serverId: string;
+  detail: ProviderDetailState;
+  entry: ProviderEntry;
+}) {
+  const { t } = useTranslation();
+  if (!useRenamable(serverId, entry)) return null;
+  return (
+    <TitleEditButton
+      label={t("settings.providers.actions.renameNamed", { name: detail.label })}
+      disabled={detail.removing}
+      onPress={detail.startRenaming}
+      testID="provider-rename"
+    />
+  );
+}
+
 /** A provider's menu and Enabled switch, at the trailing edge of its header. */
 export function ProviderHeaderActions({
   serverId,
@@ -57,24 +80,15 @@ export function ProviderHeaderActions({
   onOpenProvider: (providerId: string) => void;
 }) {
   const { t } = useTranslation();
-  const instances = useHostFeature(serverId, "providerInstances");
-  const menu = useProviderMenu({
-    serverId,
-    entry,
-    removable: detail.canRemove(entry),
-    refresh: readProviderView({ detail, entry, instances }).refresh,
-    onRemove: detail.remove,
-    onDuplicated: onOpenProvider,
-  });
-  const menuLabel = t("settings.providers.actions.menu", { name: detail.label });
+  const { menu, overlays } = useProviderMenu({ serverId, detail, entry, onOpenProvider });
   return (
     <View style={styles.actions}>
       {frame === "sheet" ? (
         <DropdownMenu compactMode="sheet">
           <SheetHeaderMenuButton
             icon={MoreVertical}
-            label={menuLabel}
-            disabled={detail.removing}
+            label={menu.label}
+            disabled={menu.disabled}
             testID="provider-menu"
           />
           <DropdownMenuContent side="bottom" align="end" width={220}>
@@ -82,7 +96,7 @@ export function ProviderHeaderActions({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : (
-        <SettingsRowMenu label={menuLabel} inline disabled={detail.removing} testID="provider-menu">
+        <SettingsRowMenu label={menu.label} inline disabled={menu.disabled} testID="provider-menu">
           {menu.items}
         </SettingsRowMenu>
       )}
@@ -92,7 +106,7 @@ export function ProviderHeaderActions({
         disabled={detail.toggling || detail.removing}
         accessibilityLabel={t("settings.providers.enableProvider", { name: detail.label })}
       />
-      {menu.overlays}
+      {overlays}
     </View>
   );
 }

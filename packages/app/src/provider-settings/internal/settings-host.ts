@@ -1,5 +1,7 @@
+import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
 import {
   MutableDaemonConfigSchema,
+  type GetProvidersSnapshotResponseMessage,
   type MutableDaemonConfig,
   type MutableDaemonConfigPatch,
 } from "@getpaseo/protocol/messages";
@@ -10,7 +12,7 @@ import { createProviderSettingsWriter } from "./instance-settings";
 
 type Stored = Record<string, unknown>;
 
-/** A host that answers each config patch only when told to. */
+/** A host that answers each config patch and snapshot request only when told to. */
 export function hostWith(stored: Stored) {
   const queryClient = new QueryClient();
   const key = daemonConfigQueryKey("host");
@@ -23,7 +25,24 @@ export function hostWith(stored: Stored) {
   const sent: unknown[] = [];
   const answers: ((error?: string) => void)[] = [];
   const secrets: unknown[] = [];
+  let secretReply: Promise<void> | undefined;
+  /** Keeps secret writes unanswered until the returned function is called. */
+  const holdSecretReplies = () => {
+    let release = () => {};
+    secretReply = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    return release;
+  };
+  /** One entry per snapshot the app asked for; calling it answers that request. */
+  const snapshots: ((generatedAt: string, entries?: ProviderSnapshotEntry[]) => void)[] = [];
   const client = {
+    getProvidersSnapshot: () =>
+      new Promise<GetProvidersSnapshotResponseMessage["payload"]>((resolve) => {
+        snapshots.push((generatedAt, entries = []) =>
+          resolve({ requestId: "snapshot", entries, generatedAt }),
+        );
+      }),
     patchDaemonConfig: (patch: MutableDaemonConfigPatch) =>
       new Promise<{ requestId: string; config: MutableDaemonConfig }>((resolve, reject) => {
         const next = patch.providers?.["claude-work"]?.instanceSettings;
@@ -38,6 +57,7 @@ export function hostWith(stored: Stored) {
       }),
     setProviderInstanceSecrets: async (provider: string, updates: unknown) => {
       secrets.push([provider, updates]);
+      await secretReply;
       return { requestId: "secrets", provider, secretStatus: {}, error: null };
     },
   };
@@ -49,5 +69,5 @@ export function hostWith(stored: Stored) {
       client,
       unavailableMessage: "Host disconnected",
     });
-  return { config, queryClient, key, sent, answers, secrets, writer };
+  return { config, queryClient, key, sent, answers, secrets, holdSecretReplies, snapshots, writer };
 }

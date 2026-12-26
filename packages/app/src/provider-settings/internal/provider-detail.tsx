@@ -1,12 +1,9 @@
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { ProviderAuthentication } from "@/authentication";
 import { ProviderInstallationSection } from "@/components/provider-installation-section";
-import {
-  useProviderInstallation,
-  type ProviderInstallationRead,
-} from "@/components/provider-installation";
 import { readAcpProviderInstallGuide } from "@/hooks/use-acp-provider-catalog";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
@@ -19,8 +16,8 @@ import {
   type DetailPresence,
 } from "./detail-sections";
 import { AdvancedSection } from "./advanced-section";
-import { InstanceIdentity } from "./instance-identity";
-import { readMissingSecret, readSettingValues } from "./instance-settings";
+import { readMissingSecret } from "./instance-settings";
+import { useSettingValues } from "./use-setting-values";
 import {
   useProviderConfigActions,
   useProviderSettingsWriter,
@@ -29,8 +26,13 @@ import {
 import { ProviderModels } from "./provider-models";
 import { ProviderNotice } from "./provider-notice";
 import type { ProviderRefresh } from "./provider-refresh";
+import { useProviderRemoval } from "./provider-removal";
 import { ProviderSettingsForm } from "./provider-settings-form";
 import { SignInCommand } from "./sign-in-command";
+import {
+  useProviderInstallation,
+  type ProviderInstallationRead,
+} from "./use-provider-installation";
 
 export interface ProviderDetailState {
   provider: string;
@@ -39,23 +41,28 @@ export interface ProviderDetailState {
   presence: DetailPresence;
   /** Config owns the provider, so Remove can delete it. */
   canRemove: (entry: ProviderEntry) => boolean;
-  /** This page's Remove is running, or has succeeded and the page is closing. */
+  /** A Remove is running, or has succeeded and whatever shows the provider is closing. */
   removing: boolean;
   remove: () => void;
   /** The Enabled switch is being saved. */
   toggling: boolean;
   setEnabled: (enabled: boolean) => void;
   installation: ProviderInstallationRead;
-  /** This page's Check again is running. */
+  /** A Check again is running, asked for on the row or the page. */
   checking: boolean;
   /** Asks for the provider's status, version and models again. */
   checkAgain: () => void;
+  /** The sheet that renames the provider. Each opening is counted, so it starts a fresh form. */
+  renameSheet: { visible: boolean; opening: number };
+  startRenaming: () => void;
+  stopRenaming: () => void;
 }
 
 /**
- * What a provider's detail shows and does, shared by the frame's header and the body. A provider
- * this page removes leaves the host's list before the removal answers; both keep showing it until
- * the frame closes. A frame is keyed by host and provider, so nothing read for one carries over.
+ * What one provider shows and does, for its list row and for its detail's header and body. A
+ * provider being removed leaves the host's list before the removal answers; its detail keeps
+ * showing it until the frame closes. A caller is keyed by host and provider, so nothing read for
+ * one carries over.
  */
 export function useProviderDetail({
   serverId,
@@ -67,14 +74,24 @@ export function useProviderDetail({
   /** The provider was removed; leave its detail. */
   onRemoved: () => void;
 }): ProviderDetailState {
-  const { entries, error, refresh, isRefreshing } = useProvidersSnapshot(serverId);
+  const { entries, error, refresh } = useProvidersSnapshot(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
-  const { canRemove, remove, removing, setEnabled, togglingProviderId } =
-    useProviderConfigActions(serverId);
-  const installation = useProviderInstallation({ serverId, provider, visible: true });
+  const { canRemove, remove, setEnabled, isToggling } = useProviderConfigActions(serverId);
+  const listed = Boolean(entries?.some((entry) => entry.provider === provider));
+  const removing = useProviderRemoval({ serverId, providerId: provider, listed });
+  const [renameSheet, setRenameSheet] = useState({ visible: false, opening: 0 });
+  const startRenaming = useCallback(
+    () => setRenameSheet(({ opening }) => ({ visible: true, opening: opening + 1 })),
+    [],
+  );
+  const stopRenaming = useCallback(
+    () => setRenameSheet(({ opening }) => ({ visible: false, opening })),
+    [],
+  );
   const presence = readDetailPresence({ provider, connected, entries, error, removing });
   const shown = presence.kind === "found" ? presence.entry : null;
   const label = shown?.label ?? provider;
+  const installation = useProviderInstallation({ serverId, provider, entry: shown });
   const handleRemove = useCallback(() => {
     if (!shown) return;
     void remove(shown, label).then((removed) => {
@@ -86,24 +103,40 @@ export function useProviderDetail({
     (enabled: boolean) => setEnabled(provider, enabled),
     [provider, setEnabled],
   );
+  // A row and the page beside it each hold this state, so they read a check from its mutation.
+  const checkKey = ["provider-check", serverId, provider];
   const refreshInstallation = installation.refresh;
-  const checkAgain = useCallback(() => {
-    void refresh([provider]);
-    refreshInstallation();
-  }, [provider, refresh, refreshInstallation]);
+  const { mutate: check } = useMutation({
+    mutationKey: checkKey,
+    // The host may be on this machine or the local network while the browser reports offline.
+    networkMode: "always",
+    mutationFn: () => Promise.allSettled([refresh([provider]), refreshInstallation()]),
+  });
+  const checking = useIsMutating({ mutationKey: checkKey }) > 0;
+  const checkAgain = useCallback(() => check(), [check]);
   return {
     provider,
     label,
     presence,
     canRemove,
-    removing: removing?.provider === provider,
+    removing: removing !== null,
     remove: handleRemove,
-    toggling: togglingProviderId === provider,
+    toggling: isToggling(provider),
     setEnabled: handleSetEnabled,
     installation,
-    checking: isRefreshing || installation.refreshing,
+    checking,
     checkAgain,
+    renameSheet,
+    startRenaming,
+    stopRenaming,
   };
+}
+
+/** A duplicate's name and description are the user's, once the host's config says what they are. */
+export function useRenamable(serverId: string, entry: ProviderEntry): boolean {
+  const instances = useHostFeature(serverId, "providerInstances");
+  const { config } = useDaemonConfig(serverId);
+  return instances && Boolean(entry.extends) && config !== null;
 }
 
 /** The parts of a provider's detail that follow from its state. */
@@ -123,7 +156,6 @@ export function readProviderView({
     entry,
     installation: detail.installation.state,
     installGuide: readAcpProviderInstallGuide(detail.provider),
-    secretMissing: missingSecret !== null,
   });
   const refresh: ProviderRefresh = {
     checkedAt: entry.fetchedAt,
@@ -143,7 +175,7 @@ export function readProviderView({
 }
 
 /**
- * Everything about one provider under its header: an instance's name, its settings and sign-in, its
+ * Everything about one provider under its header: an instance's settings and sign-in, its
  * installation, what it launches, then its custom models and the models it reports. The page and
  * the sheet frame the same body.
  *
@@ -170,7 +202,6 @@ function AccountDetail({ serverId, detail }: ProviderDetailProps) {
 
   return (
     <View testID="provider-detail">
-      {instances && entry.extends ? <InstanceIdentity serverId={serverId} entry={entry} /> : null}
       {instances && entry.instanceSettings ? (
         <InstanceSettings
           serverId={serverId}
@@ -219,13 +250,8 @@ function InstanceSettings({
 }) {
   const writer = useProviderSettingsWriter(serverId, provider);
   const { config } = useDaemonConfig(serverId);
+  const values = useSettingValues({ serverId, providerId: provider, fields: settings.fields });
   // A write sends the stored record back whole, so there is nothing to edit until it has loaded.
   if (!config) return null;
-  return (
-    <ProviderSettingsForm
-      settings={settings}
-      values={readSettingValues(settings.fields, config, provider)}
-      writer={writer}
-    />
-  );
+  return <ProviderSettingsForm settings={settings} values={values} writer={writer} />;
 }
