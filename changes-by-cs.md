@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `5d3909a5b4f1fa45b10e9c94601bcbe737910567`，同步于 2026-12-25。
-- 最近同步 merge commit：`75270a7ef496f5cb1a8f935fc05e9d473c9a7e9f`，同步于 2026-12-25。
+- 最近同步基线：`upstream/main` = `6190c60f06d526068673e7d457e626bb8db02a56`，同步于 2026-12-26。
+- 最近同步 merge commit：`2bfee3e86be9129e9944ff815c9294c4c1132435`，同步于 2026-12-26。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-26 · `upstream/main` `6190c60f0` / `0.22.4`
+
+- 合入 `5d3909a5b` 之后的 94 个提交。上游扩展客户端 SDK 的计划任务、终端和工作区操作，新增 Markdown 匹配器与插件代码块渲染，调整多主机插件管理、Provider 设置、主机密码和访问控制，优化目录检索与文件树恢复。
+- 采用上游的文件链接解析、时间线插件和 `schedules` 接口，保留 `status.summary`、状态栏、已有 Agent 计划任务、常用 Prompt、只读分享、选区引用及助手时间戳。保留会话作用域、完整消息历史和长对话分页。本轮没有下线 fork 功能。
+- 历史和流式消息分别记录需要显示时间戳的回复。流式文本增长时避免重绘已挂载的历史消息，在发送和确认时继续显示已完成回复的时间戳。计划任务端到端测试精确匹配 Prompt 输入框，避免同时选中 Saved prompts 按钮。
+- Server、CLI、Workflows、音频组件、桌面主进程编译、Web 导出、全仓类型检查、Lint、格式检查和 Git 空白检查通过。定向验证通过 2,649 项，含 App 单元测试 1,007 项、Chromium 组件测试 276 项、Client/Protocol 1,029 项、Server 324 项和 Chromium 端到端测试 13 项，另有 2 项跳过。通过源码、双亲差异与定向测试复核合并点。
+- 本轮按此前约定执行源码同步、验证和推送，跳过安装包构建、OSS 上传与 Lark 通知。
 
 ### 2026-12-25 · `upstream/main` `5d3909a5b` / `0.22.4`
 
