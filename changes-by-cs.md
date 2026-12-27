@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `6190c60f06d526068673e7d457e626bb8db02a56`，同步于 2026-12-26。
-- 最近同步 merge commit：`2bfee3e86be9129e9944ff815c9294c4c1132435`，同步于 2026-12-26。
+- 最近同步基线：`upstream/main` = `fd6ff3a8479c0d9ee79765cf91942d8b36a31883`，同步于 2026-12-27。
+- 最近同步 merge commit：`dcfaef3c1f081bb602998e2abb25da23f25a1049`，同步于 2026-12-27。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-27 · `upstream/main` `fd6ff3a84` / `0.22.4`
+
+- 合入 `6190c60f0` 之后的 137 个提交。上游更新断线恢复、分屏工作区、会话时间线分页与手动加载、心跳、语音设置、权限和 Git 删除保护，SDK 新增用量查询。
+- 状态汇总和常用 Prompt 迁至上游 Host 查询接口。状态栏历史保留多主机分页，按请求的主机集合缓存。输入框沿用上游历史导航和安全区布局，保留完整历史、选区引用和底部状态栏避让。首次导出聊天时让最新页建立游标，避免丢失最新消息。
+- 保留 `status.summary`、已有 Agent 计划任务、只读分享、时间戳、标签切回跟随、老 Host 长对话分页兼容及其余台账能力。本轮没有下线 fork 功能。
+- Server、CLI、Workflows、音频组件、桌面主进程编译、Web 导出、类型检查、Lint 和格式检查通过。定向测试通过 2,747 项，含服务端、客户端和协议 1,991 项，App 740 项，Chromium 端到端 16 项。复核双亲差异。Git 空白检查仅报告与上游一致的演示 vimrc 和三个依赖补丁。
+- 按此前约定仅同步源码、验证和推送，跳过安装包构建、OSS 上传与 Lark 通知。
 
 ### 2026-12-26 · `upstream/main` `6190c60f0` / `0.22.4`
 
