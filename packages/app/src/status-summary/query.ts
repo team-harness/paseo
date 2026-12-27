@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useReplicaQuery } from "@/data/query";
+import { useHostQuery } from "@/data/host-query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import {
@@ -42,18 +42,13 @@ export function useHostStatusSummary(serverId: string | null | undefined): {
     supportsStatusSummary,
   });
 
-  const queryFn = useCallback(async () => {
-    if (!client) {
-      throw new Error("Status summary client unavailable");
-    }
-    return fetchStatusSummary(client);
-  }, [client]);
-
-  const query = useReplicaQuery({
+  const query = useHostQuery({
+    serverId,
     queryKey,
-    queryFn,
+    read: fetchStatusSummary,
     enabled: canFetch,
-    pushEvent: "status.summary.updated",
+    dataShape: "value",
+    staleTimeMs: "untilInvalidated",
   });
 
   const refresh = useCallback(async () => {

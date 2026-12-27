@@ -312,18 +312,6 @@ function iso(value: Date): string {
   return value.toISOString();
 }
 
-function cursorForTimelinePage(page: FetchAgentTimelinePayload): TimelineCursor | undefined {
-  if (!page.startCursor || !page.endCursor) {
-    return undefined;
-  }
-
-  return {
-    epoch: page.epoch,
-    startSeq: page.startCursor.seq,
-    endSeq: page.endCursor.seq,
-  };
-}
-
 function applyTimelinePage(input: {
   page: FetchAgentTimelinePayload;
   snapshot: TimelineSnapshot;
@@ -359,8 +347,8 @@ export async function loadCompleteChatHistory({
     snapshot: {
       tail: [...localTail],
       head: [...liveHead],
-      // The captured live head must survive its canonical counterpart from the tail page.
-      cursor: cursorForTimelinePage(page),
+      // Bootstrap from the fetched page. Its cursor would mark the newest rows as already loaded.
+      cursor: undefined,
     },
     isInitial: true,
   });

@@ -316,7 +316,7 @@ vi.mock("./query-core", () => ({
   refreshStatusSummary: runtimeState.refreshStatusSummary,
 }));
 
-vi.mock("@/hooks/use-agent-history", () => ({
+vi.mock("@/data/use-agent-history", () => ({
   useAgentHistory: (options: { serverId?: string | null; serverIds?: readonly string[] }) => {
     runtimeState.historyOptions = options;
     return {

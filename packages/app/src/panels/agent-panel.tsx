@@ -1,6 +1,7 @@
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useNativeSplashHold } from "@/native-splash";
 import {
+  AfterWorkspaceSwitch,
   loadingSwitchContent,
   SWITCH_ERROR_CONTENT,
   useSwitchDestination,
@@ -38,6 +39,7 @@ import {
 import { CHAT_COLUMN_RAIL_DATASET, ChatColumnRailSurface } from "@/chat-rail";
 import { ArchivedAgentCallout } from "@/components/archived-agent-callout";
 import { ComposerDock } from "@/composer/dock";
+import { WorkspaceFileDropZone } from "@/attachments/workspace-file-dnd";
 import { FileDropZone } from "@/components/file-drop/file-drop-zone";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { RetainedChatContent } from "./retained-chat-content";
@@ -942,12 +944,6 @@ function ChatAgentContent({
   const hasHydratedHistoryBefore =
     hasAppliedAuthoritativeHistory || replicaTimelineStatus === "painted";
 
-  const focusRequest = useWorkspaceLayoutStore((state) => {
-    const request = state.focusRequest;
-    return workspace !== null && request?.workspaceKey === workspace.key && request.tabId === tabId
-      ? request
-      : null;
-  });
   const reportAttentionError = useCallback(
     (error: unknown) => {
       toastApi.error(toErrorMessage(error));
@@ -962,7 +958,8 @@ function ChatAgentContent({
     requiresAttention: agentState.requiresAttention,
     attentionReason: agentState.attentionReason,
     isScreenFocused: surfaceClearsAttention(surface, isPaneFocused),
-    focusRequest,
+    workspaceKey: workspace?.key ?? null,
+    tabId,
     onError: reportAttentionError,
   });
   const isArchivingCurrentAgent = Boolean(agentId && isArchivingAgent({ serverId, agentId }));
@@ -1535,13 +1532,15 @@ const ChatAgentReadyContent = memo(function ChatAgentReadyContent({
       onRewindComplete={handleRewindComplete}
     >
       {hasAgentComposer ? (
-        <RewindCommandCenterRegistration
-          serverId={serverId}
-          agentId={agentId}
-          capabilities={agentState.capabilities}
-          timelineSync={historyPresentation.timelineSync}
-          enabled={isPaneFocused}
-        />
+        <AfterWorkspaceSwitch key={`${serverId}:${agentId}`}>
+          <RewindCommandCenterRegistration
+            serverId={serverId}
+            agentId={agentId}
+            capabilities={agentState.capabilities}
+            timelineSync={historyPresentation.timelineSync}
+            enabled={isPaneFocused}
+          />
+        </AfterWorkspaceSwitch>
       ) : null}
       <View style={styles.root}>
         {dock}
@@ -1821,7 +1820,9 @@ function ChatSurface({
     <OverlayDismissalScope>
       <ChatColumnRailSurface serverId={serverId}>
         <FileDropZone style={styles.container} disabled={disabled}>
-          <ComposerDock fullscreen={fullscreen}>{children}</ComposerDock>
+          <WorkspaceFileDropZone style={styles.container} disabled={disabled}>
+            <ComposerDock fullscreen={fullscreen}>{children}</ComposerDock>
+          </WorkspaceFileDropZone>
         </FileDropZone>
       </ChatColumnRailSurface>
     </OverlayDismissalScope>

@@ -23,12 +23,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { useAgentHistory } from "@/hooks/use-agent-history";
+import { useAgentHistory } from "@/data/use-agent-history";
 import type { AggregatedAgent } from "@/hooks/use-aggregated-agents";
 import { useSidebarWorkspacePinController } from "@/hooks/use-sidebar-workspace-pin";
 import { useSessionStore } from "@/stores/session-store";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
-import { agentHistoryQueryKey } from "@/hooks/agent-history-query-key";
+import { agentHistoryQueryKey } from "@/data/agent-history-query-key";
 import { useQueryClient } from "@tanstack/react-query";
 import { navigateToAgent } from "@/utils/navigate-to-agent";
 import { formatTimeAgo } from "@/utils/time";

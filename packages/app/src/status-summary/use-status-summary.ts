@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from "react";
-import { useReplicaQueries } from "@/data/query";
+import { useHostQueries } from "@/data/host-query";
 import {
   useHosts,
   getHostRuntimeStore,
@@ -61,17 +61,14 @@ export function useGlobalStatusBarView(
       };
     });
   }, [runtime, runtimeVersion, statusSummaryFeatures, visibleHosts]);
-  const queries = useReplicaQueries(
+  const queries = useHostQueries(
     queryInputs.map((input) => ({
       queryKey: statusSummaryQueryKey(input.host.serverId),
-      queryFn: async () => {
-        if (!input.client) {
-          throw new Error("Status summary client unavailable");
-        }
-        return fetchStatusSummary(input.client);
-      },
+      serverId: input.host.serverId,
+      read: fetchStatusSummary,
       enabled: input.canFetch,
-      pushEvent: "status.summary.updated",
+      dataShape: "value",
+      staleTimeMs: "untilInvalidated",
     })),
   );
   const hostStates = useMemo<StatusSummaryHostViewState[]>(

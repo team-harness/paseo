@@ -208,7 +208,7 @@ vi.mock("@/hooks/use-sidebar-pins", () => ({
   splitPinnedSidebarGroups: () => ({ pinnedChats: [], unpinnedProjects: [] }),
 }));
 
-vi.mock("@/hooks/use-agent-history", () => ({
+vi.mock("@/data/use-agent-history", () => ({
   useAgentHistory: () => ({
     agents: runtimeState.historyAgents,
     isInitialLoad: false,

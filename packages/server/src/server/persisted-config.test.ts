@@ -1021,7 +1021,14 @@ describe("speech provider config normalization", () => {
           features: {
             voiceMode: {
               enabled: true,
-              tts: { provider: "openai", apiKey: "key", voice: "alloy", speakerId: 3, speed: 1.2 },
+              tts: {
+                provider: "openai",
+                apiKey: "key",
+                baseUrl: "https://tts.example/v1",
+                voice: "alloy",
+                speakerId: 3,
+                speed: 1.2,
+              },
             },
           },
         }),
@@ -1030,11 +1037,12 @@ describe("speech provider config normalization", () => {
       expect(openai.features?.voiceMode?.tts).toEqual({
         provider: "openai",
         apiKey: "key",
+        baseUrl: "https://tts.example/v1",
         voice: "alloy",
       });
       expect(
         resolveSpeechConfig({ paseoHome: home, env: {}, persisted: openai }).openai?.tts,
-      ).toMatchObject({ apiKey: "key", voice: "alloy" });
+      ).toMatchObject({ apiKey: "key", baseUrl: "https://tts.example/v1", voice: "alloy" });
     } finally {
       rmSync(home, { recursive: true, force: true });
     }

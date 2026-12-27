@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useFetchQuery } from "@/data/query";
+import { useHostQuery } from "@/data/host-query";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import type { SavedPrompt, SavedPromptDraft } from "./model";
@@ -66,12 +66,10 @@ export function usePromptLibrary(serverId: string): UsePromptLibraryReturn {
     };
   }, []);
 
-  const query = useFetchQuery({
+  const query = useHostQuery({
     queryKey,
-    queryFn: async () => {
-      if (!service) throw new Error("Host client is unavailable.");
-      return await service.list();
-    },
+    serverId,
+    read: (hostClient) => new PromptLibraryService(hostClient).list(),
     enabled: Boolean(service) && isConnected && isSupported,
     dataShape: "list",
     staleTimeMs: 0,
