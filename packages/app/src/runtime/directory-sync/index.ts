@@ -5,7 +5,10 @@ import type {
   FetchAgentsOptions,
 } from "@getpaseo/client/internal/daemon-client";
 import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
-import { fetchAgentTimelineOnce } from "@/timeline/fetch-agent-timeline-once";
+import {
+  fetchAgentTimelineOnce,
+  type TimelineReadOptions,
+} from "@/timeline/fetch-agent-timeline-once";
 import {
   normalizeProjectDescriptor,
   normalizeWorkspaceDescriptor,
@@ -625,6 +628,7 @@ export class DirectorySync {
   async fetchTimeline(
     agentId: string,
     request: Parameters<DaemonClient["fetchAgentTimeline"]>[1],
+    options?: TimelineReadOptions,
   ): Promise<Awaited<ReturnType<DaemonClient["fetchAgentTimeline"]>>> {
     const { client } = this.requireOnline();
     const token = this.agents.captureTimeline(agentId);
@@ -639,7 +643,7 @@ export class DirectorySync {
             projection: "canonical" as const,
           }
         : requestedPage;
-    const page = await fetchAgentTimelineOnce(client, agentId, boundedRequest);
+    const page = await fetchAgentTimelineOnce(client, agentId, boundedRequest, options);
     if (page.agent && this.agents.submitTimelineAgent(token, page.agent)) {
       this.revision += 1;
       this.persistCheckpoint();

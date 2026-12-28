@@ -47,7 +47,10 @@ import {
 import { EndPinnedScrollView, getInitialEndPinMode, type EndPinMode } from "./native-end-pin";
 import { createNewRowEstimates } from "./new-row-estimates";
 import { createInitialRowEstimates } from "./initial-row-estimate";
-import { createInitialDrawDistanceExpansion } from "./initial-draw-distance";
+import {
+  createInitialDrawDistanceExpansion,
+  type DrawDistanceStage,
+} from "./initial-draw-distance";
 import type {
   DisclosureTriggerEdge,
   StreamRenderInput,
@@ -72,9 +75,15 @@ import {
 
 const HISTORY_START_SETTLE_FRAMES = 2;
 // Start with a viewport-only buffer so LegendList mounts fewer Markdown rows before first paint,
-// then expand to the full scroll reserve once onReady fires.
+// expand to a compact idle reserve after reveal, and promote to the full scroll reserve on drag.
 const INITIAL_NATIVE_STREAM_DRAW_DISTANCE = 100;
+const IDLE_NATIVE_STREAM_DRAW_DISTANCE = 500;
 const NATIVE_STREAM_DRAW_DISTANCE = 2000;
+const DRAW_DISTANCE_BY_STAGE: Record<DrawDistanceStage, number> = {
+  initial: INITIAL_NATIVE_STREAM_DRAW_DISTANCE,
+  idle: IDLE_NATIVE_STREAM_DRAW_DISTANCE,
+  scroll: NATIVE_STREAM_DRAW_DISTANCE,
+};
 // Match the average rendered stream row height so doInitialAllocateContainers avoids allocating
 // 2-3x too many containers before layout measurements arrive.
 const ESTIMATED_NATIVE_STREAM_ITEM_SIZE = 220;
@@ -119,7 +128,7 @@ function RowLayoutSync(props: {
 function FirstCommitRows({ registry }: { registry: RowLayoutSyncRegistry }) {
   const destination = useSwitchDestination();
   useLayoutEffect(() => {
-    destination?.measure?.({ rows: registry.size });
+    if (destination) watchdog?.workspaceSwitch.rows(destination.id, registry.size);
   }, [destination, registry]);
   return null;
 }
@@ -137,11 +146,21 @@ function keyExtractor(item: { id: string }): string {
   return item.id;
 }
 
-function InitialDrawDistanceExpansion({ schedule }: { schedule: () => () => void }) {
+function InitialDrawDistanceExpansion({
+  schedule,
+  collapse,
+}: {
+  schedule: () => () => void;
+  collapse: () => void;
+}) {
   const isSidebarActive = useIsMobilePanelActive("agent-list");
   useLayoutEffect(() => {
-    if (!isSidebarActive) return schedule();
-  }, [schedule, isSidebarActive]);
+    if (isSidebarActive) {
+      collapse();
+      return;
+    }
+    return schedule();
+  }, [schedule, collapse, isSidebarActive]);
   return null;
 }
 
@@ -220,13 +239,15 @@ function NativeStreamViewport(
     [centerLayout, dockBottomInset],
   );
   const [drawDistance, setDrawDistance] = useState(INITIAL_NATIVE_STREAM_DRAW_DISTANCE);
+  const drawDistanceRef = useRef(drawDistance);
+  drawDistanceRef.current = drawDistance;
   const [drawDistanceExpansion] = useState(() =>
     createInitialDrawDistanceExpansion(
       {
         requestFrame: (callback) => requestAnimationFrame(callback),
         cancelFrame: (id) => cancelAnimationFrame(id),
       },
-      () => setDrawDistance(NATIVE_STREAM_DRAW_DISTANCE),
+      (stage) => setDrawDistance(DRAW_DISTANCE_BY_STAGE[stage]),
     ),
   );
   const { renderHistoryMountedRow, renderLiveHeadRow, renderLiveAuxiliary } = renderers;
@@ -396,7 +417,7 @@ function NativeStreamViewport(
           shouldAnimateNativeScrollToBottom({
             distanceFromEnd: distanceFromEnd(metrics),
             viewportHeight: metrics.viewportHeight,
-            drawDistance: NATIVE_STREAM_DRAW_DISTANCE,
+            drawDistance: drawDistanceRef.current,
           }),
       });
       const endOffsetY = Math.max(0, metrics.contentHeight - metrics.viewportHeight);
@@ -560,7 +581,7 @@ function NativeStreamViewport(
   );
   const topOverlayInset = useStreamTopOverlayInset();
   // No keyboard inset: one committed after the keyboard settles moves every row when the end pin is
-  // not holding the offset (docs/agent-stream-disclosure.md).
+  // not holding the offset (docs/chat-timeline.md).
   const listContentContainerStyle = useMemo(
     () => [
       baseListContentContainerStyle,
@@ -740,9 +761,8 @@ function NativeStreamViewport(
     cancelDisclosureHold();
     bottomAnchorController.beginUserScroll();
     historyStartPagination.rearm();
-    // The reserve follows the gesture. Expanding the buffer here shifted the measured
-    // content and returned the viewport to the end during an Android fling.
-    drawDistanceExpansion.pauseForScroll();
+    // Promote the compact idle buffer to the full fling reserve on the first drag frame.
+    drawDistanceExpansion.beginScroll();
   });
 
   useEffect(() => {
@@ -765,7 +785,7 @@ function NativeStreamViewport(
       bottomAnchorController.endUserScroll({
         isAtEnd: isReleasedAtEndRef.current || isAtEnd(),
       });
-      drawDistanceExpansion.resumeAfterScroll();
+      drawDistanceExpansion.endScroll();
     });
   });
 
@@ -785,7 +805,7 @@ function NativeStreamViewport(
       bottomAnchorController.endUserScroll({
         isAtEnd: isReleasedAtEndRef.current || isScrollEventAtEnd(event),
       });
-      drawDistanceExpansion.resumeAfterScroll();
+      drawDistanceExpansion.endScroll();
     },
   );
 
@@ -932,8 +952,7 @@ function NativeStreamViewport(
   // The launch splash stays up until the visible conversation has placed its rows. A hidden first
   // fill means the cache had no history, so it waits on the host and shows its own loading state.
   useNativeSplashHold(isActive && !isListPlaced);
-  const canExpandDrawDistance =
-    drawDistance < NATIVE_STREAM_DRAW_DISTANCE && isActive && isListPlaced && historyStartVisible;
+  const canManageDrawDistance = isActive && isListPlaced && historyStartVisible;
   return (
     <View style={viewportStyle}>
       <LegendList<StreamItem>
@@ -985,8 +1004,11 @@ function NativeStreamViewport(
         showsVerticalScrollIndicator
       />
       {watchdog ? <FirstCommitRows registry={rowLayoutSyncRegistry} /> : null}
-      {canExpandDrawDistance ? (
-        <InitialDrawDistanceExpansion schedule={drawDistanceExpansion.schedule} />
+      {canManageDrawDistance ? (
+        <InitialDrawDistanceExpansion
+          schedule={drawDistanceExpansion.schedule}
+          collapse={drawDistanceExpansion.collapse}
+        />
       ) : null}
     </View>
   );
