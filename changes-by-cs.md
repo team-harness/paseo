@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `fd6ff3a8479c0d9ee79765cf91942d8b36a31883`，同步于 2026-12-27。
-- 最近同步 merge commit：`dcfaef3c1f081bb602998e2abb25da23f25a1049`，同步于 2026-12-27。
+- 最近同步基线：`upstream/main` = `9cb4888d517dfbe53238f9470aab9ee560ccb66f`，同步于 2026-12-28。
+- 最近同步 merge commit：`5c65d7beeaff7455afbd2d3f3faa27903bf0e84e`，同步于 2026-12-28。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-28 · `upstream/main` `9cb4888d5` / `0.22.4`
+
+- 合入 `fd6ff3a84` 之后的 68 个提交。上游增加 Relay 端点配置和连接管理、会话切换 Provider、移动端拍照、跨页面听写及失败录音保存，更新移动端工作区切换、侧边栏排序、时间线分页及桌面 CLI 标准输出。
+- Agent SDK 的共享类型改由协议包导出，保留 `AgentUsage.pricingServiceTier`。采用上游 Relay 能力协商和时间线缺口重读，保留旧 Host 的分页保护、状态汇总与定价、已有 Agent 计划任务、Prompt 库、只读分享、评论引用、标签跟随、完整用户历史及独立打包配置。核对台账后本轮没有下线功能。
+- 采用上游精简后的文档结构，保留 fork 的用量、Prompt 持久化、计划任务和本地打包说明。合并锁文件后用 flake 锁定的工具重算 Nix 哈希。Relay 小窗口测试改为等待警告框顶端对齐，避免输入框滚动提前结束等待。
+- Server、CLI、Workflows、音频模块、桌面主进程编译及 Web 导出通过。类型、Lint、格式和 Git 空白检查通过。定向验证通过 3,612 项，其中 Server、CLI、Client 及协议 2,504 项，App 1,097 项，浏览器端到端 11 项。工作区测试有 4 项原有跳过。触控提交首次超时，单独重跑连续通过两次。
+- 按约定仅同步源码、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-27 · `upstream/main` `fd6ff3a84` / `0.22.4`
 
@@ -1351,6 +1359,8 @@ SHA-256。首次联网构建会使用本机代理并填充 SDK、Gradle 与本�
 **行为**：App 通过 `DirectorySync` 发出的 `tail`、`before` 和 `after` timeline 请求统一把 `projection: "projected"` 改写为 `projection: "canonical"`，并使用每页 100 条 canonical timeline 行。旧 Host 的 projected 分页可能因跨区间 tool lifecycle 把有限页面扩成完整历史，并把十几 MiB 的加密响应作为单个 Relay frame 发送，最终以 WebSocket `1009 Message Too Big` 断开。canonical 分页严格遵守请求窗口，使客户端能够一次加载更多聊天内容，同时避免超长对话进入重连循环。
 
 2026-10-29 上游改为保留 projected timeline，当前 Host 不再按请求的 `projection` 切换存储视图；100 是 projected item 目标，`wholeTurns` 可为完整回合扩展窗口。此时沿用上游回合分页语义；canonical 改写继续保护尚未升级的 Host，不将新 Host 的完整回合页面误称为严格 100 行上限。
+
+2026-12-28 上游为支持 `bounded_timeline_pages` 的客户端统一限制每页 200 行和 512 KiB，至少保留一整行。当前 Host 可以拆分长回合。旧 Host 仍需兼容改写，遇到缺口时透传 `fresh` 选项以重新读取。
 
 **关键文件**：
 
