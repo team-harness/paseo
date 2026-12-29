@@ -22,6 +22,7 @@ import { createStub } from "./test-utils/class-mocks.js";
 import { DaemonClient } from "./test-utils/daemon-client.js";
 import {
   asScheduleService,
+  asStatusSummaryService,
   createProviderSnapshotManagerStub,
   createTestServerAuth,
   createTestServerResources,
@@ -346,8 +347,8 @@ function createVoiceAssistantWebSocketServer(params: {
     undefined,
     undefined,
     undefined,
-    undefined,
     createProviderSnapshotManagerStub().manager,
+    asStatusSummaryService(),
     undefined,
     broker,
   );

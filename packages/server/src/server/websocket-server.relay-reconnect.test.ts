@@ -133,14 +133,7 @@ vi.mock("./session.js", () => ({
   Session: sessionMock.MockSession,
 }));
 
-vi.mock("./push/index.js", () => ({
-  createPushNotifications: () => ({
-    renew: () => undefined,
-    revoke: () => undefined,
-    send: async () => undefined,
-  }),
-}));
-
+import { RecordingPushNotifications } from "./test-utils/recording-push-notifications.js";
 import { z } from "zod";
 import { VoiceAssistantWebSocketServer } from "./websocket-server";
 import { DAEMON_PERMISSIONS, parseServerInfoStatusPayload } from "./messages.js";
@@ -353,9 +346,18 @@ function createServer(options?: {
     undefined,
     undefined,
     undefined,
-    undefined,
     createProviderSnapshotManagerStub().manager,
     asStatusSummaryService(),
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    new RecordingPushNotifications(),
   );
 }
 

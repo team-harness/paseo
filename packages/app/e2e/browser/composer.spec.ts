@@ -675,6 +675,10 @@ test.describe("touch focus policy", () => {
       await test.step("opening and submitting leave the composer unfocused on touch", async () => {
         await expectHoverMediaUnsupported(page);
         await expectComposerNotFocused(page);
+        // A retained draft is editable from cache before the host can accept a message.
+        await expect(
+          page.getByTestId("message-input-attach-button").filter({ visible: true }).first(),
+        ).toBeEnabled({ timeout: 30_000 });
         await submitMessageWithButton(page, "Touch submission");
         await expectComposerText(page, "");
         await expectComposerNotFocused(page);

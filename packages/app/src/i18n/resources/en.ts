@@ -1173,6 +1173,7 @@ export const en = {
       actions: {
         moreOptions: "More options",
         moreActions: "More actions",
+        gitActions: "Git actions",
         commit: {
           label: "Commit",
           pending: "Committing...",
@@ -1188,10 +1189,48 @@ export const en = {
           pending: "Pushing...",
           success: "Pushed",
         },
-        pullAndPush: {
-          label: "Pull and push",
-          pending: "Pulling and pushing...",
-          success: "Pulled and pushed",
+        fetch: {
+          label: "Fetch",
+          pending: "Fetching...",
+          success: "Fetched",
+        },
+        pullRebase: {
+          label: "Pull (Rebase)",
+          pending: "Pulling...",
+          success: "Pulled",
+        },
+        publish: {
+          label: "Publish",
+          pending: "Publishing...",
+          success: "Published",
+        },
+        republish: {
+          label: "Republish",
+          pending: "Publishing...",
+          success: "Published",
+        },
+        forcePush: {
+          label: "Force Push",
+          pending: "Pushing...",
+          success: "Pushed",
+        },
+        sync: {
+          label: "Sync",
+          pending: "Syncing...",
+          success: "Synced",
+        },
+        commitAndPush: {
+          label: "Commit & Push",
+          pending: "Committing and pushing...",
+          success: "Committed and pushed",
+        },
+        commitPushAndCreatePr: {
+          label: "Commit, Push & Create PR",
+          pending: "Creating PR...",
+          success: "PR Created",
+          label_mr: "Commit, Push & Create MR",
+          pending_mr: "Creating MR...",
+          success_mr: "MR Created",
         },
         viewPr: "View PR",
         viewPr_mr: "View MR",
@@ -1204,21 +1243,22 @@ export const en = {
           success_mr: "MR Created",
         },
         mergeBranch: {
-          label: "Merge locally",
+          label: "Merge branch",
           pending: "Merging...",
           success: "Merged",
         },
         mergeFromBase: {
           label: "Update from {{baseRef}}",
+          commandLabel: "Update from base branch",
           pending: "Updating...",
           success: "Updated",
         },
         archive: {
           label: "Archive workspace",
-          pending: "Archiving...",
-          success: "Archived",
         },
         mergePr: {
+          label: "Merge PR",
+          label_mr: "Merge MR",
           squash: "Merge PR (squash)",
           merge: "Merge PR (merge)",
           rebase: "Merge PR (rebase)",
@@ -1240,6 +1280,17 @@ export const en = {
           disabled: "Auto-merge disabled",
         },
         unavailable: {
+          commitNothing: "No changes to commit.",
+          commitConflicts: "Resolve merge conflicts before committing",
+          createPrExists: "This branch already has a {{noun}}.",
+          forcePushUnpublished: "Publish the branch before force pushing.",
+          syncNoRemote: "No remote configured for this branch.",
+          syncDirty: "Commit or discard local changes before syncing.",
+          syncConflicts: "Resolve merge conflicts before syncing.",
+          syncUnpublished: "Publish the branch before syncing.",
+          syncInSync: "Branch is already in sync.",
+          busy: "Another Git operation is still running.",
+          branchChanged: "The checked-out branch changed, so the remaining steps did not run.",
           viewPrNoForge: "Connect {{brand}} to view {{noun}}s.",
           pullNoRemote: "No remote configured for this branch.",
           pullDirty: "Commit or stash local changes before pulling.",
@@ -1247,12 +1298,6 @@ export const en = {
           pushNoRemote: "No remote configured for this branch.",
           pushBehind: "Pull newer changes before pushing.",
           pushNothing: "Nothing to push.",
-          pushUpstreamGone: "The upstream branch no longer exists.",
-          pullAndPushNoRemote: "No remote configured for this branch.",
-          pullAndPushDirty: "Commit or stash local changes before pulling and pushing.",
-          pullAndPushNoIncoming: "No incoming changes to pull.",
-          pullAndPushInSync: "Branch is already in sync.",
-          pullAndPushNothingToPush: "Nothing to push after pulling.",
           createPrNoForge: "Connect {{brand}} to create {{noun}}s.",
           createPrNoCommits: "No new commits on this branch yet.",
           mergeNoBase: "Couldn't find the base branch.",
@@ -1261,23 +1306,18 @@ export const en = {
           updateNoBase: "Couldn't find the base branch.",
           updateDirty: "Commit or stash local changes before updating.",
           updateCurrent: "Already up to date with {{baseRef}}.",
-          mergePrNoGithub: "Connect GitHub to merge this PR.",
           archiveNotWorktree: "Only Paseo worktrees can be archived here.",
-          mergePrNoForge: "Connect {{brand}} to merge this {{noun}}.",
-          mergePrMissing: "No pull request yet.",
-          mergePrDraft: "Pull request is still a draft.",
-          mergePrMerged: "Pull request is already merged.",
-          mergePrClosed: "Pull request is closed.",
-          mergePrConflicts: "Pull request has merge conflicts.",
-          mergePrQueue: "This repository uses a merge queue.",
-          mergePrNotReady: "{{brand}} hasn't marked this {{noun}} ready to merge.",
           autoMergeCannotDisable: "Auto-merge is enabled, but this account can't disable it.",
         },
         toasts: {
+          failedFetch: "Failed to fetch",
+          failedSync: "Failed to sync",
+          failedForcePush: "Failed to force push",
+          failedCommitAndPush: "Failed to commit and push",
+          failedCommitPushAndCreatePr: "Failed to commit, push and create PR",
           failedCommit: "Failed to commit",
           failedPull: "Failed to pull",
           failedPush: "Failed to push",
-          failedPullAndPush: "Failed to pull and push",
           failedCreatePr: "Failed to create PR",
           failedMergePr: "Failed to merge PR",
           failedEnableAutoMerge: "Failed to enable auto-merge",
@@ -1285,6 +1325,13 @@ export const en = {
           baseRefUnavailable: "Base ref unavailable",
           failedMerge: "Failed to merge",
           failedMergeFromBase: "Failed to merge from base",
+        },
+        log: {
+          view: "View Log",
+          title: "Git output",
+          copy: "Copy log",
+          copied: "Log",
+          copyFailed: "Couldn't copy the log",
         },
         archiveWarning: {
           title: 'Archive "{{workspaceName}}"?',
@@ -1313,9 +1360,19 @@ export const en = {
           pluginWarning: "{{plugin}}: {{warning}}",
         },
       },
+      branch: {
+        notPublished: "Not published",
+        upstreamGone: "Upstream gone",
+        detached: "Detached",
+        signInFailed: "Sign-in failed",
+        fetchFailed: "Fetch failed",
+        fetchedAgo: "Fetched {{time}}",
+        lastFetched: "Last fetched {{time}}",
+      },
       diff: {
         baseBranch: {
           title: "Change base",
+          comparedTo: "vs {{baseRef}}",
         },
         openChangesTab: "Open Changes tab",
         openDiffTab: "Open Diff tab",
@@ -1331,7 +1388,6 @@ export const en = {
         split: "Side-by-side diff",
         switchToUnified: "Switch to unified diff",
         switchToSplit: "Switch to side-by-side diff",
-        options: "Diff options",
         inlineDiff: "Inline diff",
         hideWhitespace: "Hide whitespace",
         showWhitespace: "Show whitespace",
@@ -1353,7 +1409,8 @@ export const en = {
         all: "All changes",
         uncommitted: "Uncommitted",
         committed: "Committed",
-        branchUnknown: "Unknown",
+        conflicts_one: "{{count}} conflict",
+        conflicts_other: "{{count}} conflicts",
         base: "base",
         newFile: "New",
         deletedFile: "Deleted",
@@ -1444,6 +1501,11 @@ export const en = {
           noActivity: "No activity yet",
         },
         approvals: "{{given}} of {{required}} approvals",
+        readyToMerge: "Ready to merge",
+        mergeConflicts: {
+          title: "Merge conflicts",
+          hint: "Update from {{baseRef}} and resolve them",
+        },
         accessibility: {
           pullRequest: "Pull request #{{number}}",
           pullRequest_mr: "Merge request !{{number}}",
@@ -2090,8 +2152,9 @@ export const en = {
     openPath: "Open path",
   },
   branchSwitcher: {
-    triggerTooltip: "Switch workspace branch",
     currentBranch: "Current branch: {{branchName}}. Press to switch branch.",
+    detachedHead: "Detached at {{commit}}. Press to switch branch.",
+    unknown: "Unknown branch",
     placeholder: "Switch branch...",
     searchPlaceholder: "Filter branches...",
     empty: "No branches found.",
@@ -3544,6 +3607,13 @@ export const en = {
       removeConfirmTitle: "Uninstall {{name}}?",
       removeConfirmMessage: "Its download and settings on this host are deleted.",
       removeConfirmLocalMessage: "Its settings are deleted. Its folder stays on disk.",
+      disableRequiredTitle: "Disable {{name}}?",
+      disableRequiredMessage:
+        "{{name}} is marked as required. Disabling it removes that mark, so new and reopened agents can run without it.",
+      disableRequiredHostsMessage:
+        "{{name}} is marked as required on {{hosts}}. Disabling it removes that mark, so new and reopened agents can run without it.",
+      removeRequiredNote:
+        "{{name}} is marked as required. New and reopened agents can run without it.",
       states: {
         offlineDescription: "Reconnect to this host to manage its plugins.",
         updateTitle: "Update this host to manage plugins",
@@ -3973,6 +4043,7 @@ export const en = {
         workspaces: "Projects & Workspaces",
         tabsPanes: "Tabs & Panes",
         layout: "Layout",
+        git: "Git",
         agentInput: "Agent Input",
       },
       help: {
@@ -4214,6 +4285,10 @@ export const en = {
           accessibilityLabel: "Enable tools",
           updateFailed: "Unable to update tools.",
         },
+        defaultSystemPrompt: {
+          title: "Default system prompt",
+          hint: "Tell agents they are running in Paseo and which Paseo features are enabled",
+        },
         systemPrompt: {
           title: "System prompt",
           hint: "Adds a system prompt to all agents",
@@ -4249,14 +4324,6 @@ export const en = {
             "Automatically archive clean Paseo workspaces after their pull request is merged",
         },
         unavailable: "Connect to this host to manage workspaces",
-      },
-      terminalAgents: {
-        title: "Terminal agents",
-        hooks: {
-          label: "Enable terminal agent hooks",
-          description:
-            "Get notifications and status from terminal agents. This installs hooks in your agent config files.",
-        },
       },
       terminalProfiles: {
         unavailable: "Connect to this host to manage terminal profiles",
@@ -4745,6 +4812,7 @@ type DeviceCountPluralKey = `deviceCount_${PluralCategory}`;
 type LabelDeletePluralKey = `deleteMessage_${PluralCategory}`;
 type ProjectSuggestionsPluralKey = `addSelected_${PluralCategory}`;
 type WorkspaceTabsBulkUnsavedPluralKey = `bulkUnsaved_${PluralCategory}`;
+type DiffConflictsPluralKey = `conflicts_${PluralCategory}`;
 type WorkspaceTabsBulkPluralKey =
   `${"archiveAgents" | "closeTerminals" | "closeTabs"}_${PluralCategory}`;
 
@@ -4752,6 +4820,10 @@ type WorkspaceTabsBulkPluralKey =
 // explicit v4 suffixes they need while retaining the canonical fallback keys.
 export type TranslationResources = TranslationResourcesBase & {
   workspace: TranslationResourcesBase["workspace"] & {
+    git: TranslationResourcesBase["workspace"]["git"] & {
+      diff: TranslationResourcesBase["workspace"]["git"]["diff"] &
+        Partial<Record<DiffConflictsPluralKey, string>>;
+    };
     tabs: TranslationResourcesBase["workspace"]["tabs"] & {
       confirmations: TranslationResourcesBase["workspace"]["tabs"]["confirmations"] &
         Partial<Record<WorkspaceTabsBulkUnsavedPluralKey, string>> & {

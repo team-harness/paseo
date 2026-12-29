@@ -9,6 +9,7 @@ import type { DownloadTokenStore } from "./file-download/token-store.js";
 import { asInternals, createStub } from "./test-utils/class-mocks.js";
 import {
   asScheduleService,
+  asStatusSummaryService,
   createProviderSnapshotManagerStub,
 } from "./test-utils/session-stubs.js";
 import type { WorkspaceAutoName } from "./workspace-auto-name.js";
@@ -140,8 +141,8 @@ function createSlowRequestHarness(options?: {
     undefined,
     undefined,
     undefined,
-    undefined,
     createProviderSnapshotManagerStub().manager,
+    asStatusSummaryService(),
   );
 
   return { server, logs, logger };

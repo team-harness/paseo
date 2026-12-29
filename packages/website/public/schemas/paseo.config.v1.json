@@ -134,10 +134,37 @@
           "type": "boolean"
         },
         "enableTerminalAgentHooks": {
+          "description": "Deprecated and ignored. Terminal agent status is now reported natively via OSC 7501.",
           "type": "boolean"
         },
         "appendSystemPrompt": {
           "type": "string"
+        },
+        "autoContinue": {
+          "type": "object",
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "prompt": {
+              "type": "string",
+              "maxLength": 4000
+            },
+            "maxAttempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "initialDelayMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60000
+            }
+          },
+          "additionalProperties": false
+        },
+        "defaultSystemPrompt": {
+          "type": "boolean"
         },
         "terminalProfiles": {
           "type": "array",
@@ -276,6 +303,17 @@
               "format": "uri"
             }
           },
+          "additionalProperties": false
+        },
+        "chatShare": {
+          "type": "object",
+          "properties": {
+            "baseUrl": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "required": ["baseUrl"],
           "additionalProperties": false
         },
         "auth": {
@@ -433,6 +471,23 @@
             "additionalProperties": false
           }
         ]
+      }
+    },
+    "bundledPlugins": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": ["enabled"],
+        "additionalProperties": false
       }
     },
     "worktrees": {

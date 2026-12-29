@@ -689,6 +689,7 @@ function resolveStaticLoadConfigSettings(
     browserToolsEnabled: tools.groups.browser,
     autoArchiveAfterMerge: persisted.daemon?.autoArchiveAfterMerge ?? false,
     appendSystemPrompt: resolveAppendSystemPrompt(persisted),
+    defaultSystemPrompt: persisted.daemon?.defaultSystemPrompt === true,
     ...resolveProfileLists(persisted),
     hostnames: mergeHostnames([
       persisted.daemon?.hostnames,
@@ -719,8 +720,8 @@ export type ResolvedDaemonSettings = Pick<
   | "browserToolsEnabled"
   | "git"
   | "autoArchiveAfterMerge"
-  | "enableTerminalAgentHooks"
   | "appendSystemPrompt"
+  | "defaultSystemPrompt"
   | "terminalProfiles"
   | "agentProfiles"
   | "skillSelection"
@@ -804,7 +805,6 @@ export function resolveReloadableConfig(
     ...resolveStaticLoadConfigSettings(env, cli, persisted),
     corsAllowedOrigins: resolveCorsAllowedOrigins(env, persisted),
     git: resolveGitProcessConfig(env, persisted),
-    enableTerminalAgentHooks: persisted.daemon?.enableTerminalAgentHooks ?? false,
     skillSelection: persisted.agents?.skills?.selection,
     pluginsEnabled: persisted.pluginsEnabled ?? false,
     plugins: persisted.plugins,

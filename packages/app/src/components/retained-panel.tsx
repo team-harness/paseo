@@ -1,9 +1,10 @@
-import React, { createContext, memo, type ReactNode, use } from "react";
+import React, { createContext, memo, type ReactNode, use, useState } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 const RetainedPanelActiveContext = createContext(true);
 // The nearest panel's own selection before its ancestors' visibility is applied.
 const RetainedPanelLocalActiveContext = createContext(true);
+const RetainedPanelKeepsContentContext = createContext(true);
 
 /**
  * Whether the enclosing retained panels are on screen. A control with nothing to take down passes
@@ -19,6 +20,21 @@ export function useRetainedPanelLocalActive(): boolean {
   return use(RetainedPanelLocalActiveContext);
 }
 
+/**
+ * Whether to mount content too expensive to keep behind every retained panel. It mounts once its
+ * panels are active, and unmounts when one of them goes inactive without `keepsContent`.
+ */
+export function useRetainedPanelContentMounted(): boolean {
+  const active = useRetainedPanelActive();
+  const keepsContent = use(RetainedPanelKeepsContentContext);
+  const [wasMounted, setWasMounted] = useState(active);
+  const mounted = active || (keepsContent && wasMounted);
+  if (mounted !== wasMounted) {
+    setWasMounted(mounted);
+  }
+  return mounted;
+}
+
 interface RetainedPanelProps {
   active: boolean;
   children: ReactNode;
@@ -29,20 +45,26 @@ interface RetainedPanelProps {
 
 interface RetainedPanelActivityProps {
   active: boolean;
+  /** The panel reopens in place, so expensive content stays mounted while it is inactive. */
+  keepsContent?: boolean;
   children: ReactNode;
   localActive?: boolean;
 }
 
 export function RetainedPanelActivity({
   active,
+  keepsContent = false,
   children,
   localActive = active,
 }: RetainedPanelActivityProps) {
   const parentActive = useRetainedPanelActive();
+  const parentKeepsContent = use(RetainedPanelKeepsContentContext);
   return (
     <RetainedPanelActiveContext value={parentActive && active}>
       <RetainedPanelLocalActiveContext value={localActive}>
-        {children}
+        <RetainedPanelKeepsContentContext value={parentKeepsContent && (active || keepsContent)}>
+          {children}
+        </RetainedPanelKeepsContentContext>
       </RetainedPanelLocalActiveContext>
     </RetainedPanelActiveContext>
   );
