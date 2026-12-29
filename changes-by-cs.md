@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `9cb4888d517dfbe53238f9470aab9ee560ccb66f`，同步于 2026-12-28。
-- 最近同步 merge commit：`5c65d7beeaff7455afbd2d3f3faa27903bf0e84e`，同步于 2026-12-28。
+- 最近同步基线：`upstream/main` = `f9b230cbd49300a9f818d1165baf641819dc8fcd`，同步于 2026-12-29。
+- 最近同步 merge commit：`8d964b66b02cb396c1fbe2ed76a8984c63e661d5`，同步于 2026-12-29。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-29 · `upstream/main` `f9b230cbd` / `0.23.0`
+
+- 两次合并（`d681e2b21`、`8d964b66b`）共纳入 56 个上游提交，涵盖桌面启动、CLI 等待命令、侧边栏虚拟化、Changes 工具栏、Git 多远端、终端 OSC 7501、消息恢复、Codex 线程与插件设置。
+- 采用上游 Changes 工具栏，在文件行和差异标签工具栏保留 Review 入口、文件评论和选区引用。保留标签激活逻辑，限制草稿重试抢焦点。合入 defaultSystemPrompt 和 autoContinue，更新配置 Schema 与 Nix 哈希。
+- 复核 15 项 fork 能力，保留已有 Agent 排程、状态汇总、Prompt 库、聊天分享、完整历史、模型定价、切回聊天标签时跟随最新消息、旧 Host 分页、Agent 替换时的条件恢复及独立打包等，本轮无下线项。
+- 服务端、CLI、Workflows、音频和桌面主进程编译、Web 静态导出、全仓类型检查、lint、格式检查及定向测试通过。13 个 Chromium 端到端场景全部通过，部分场景经重试通过。桌面应用未启动验证。
+- 按约定仅同步源码、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-28 · `upstream/main` `9cb4888d5` / `0.22.4`
 
