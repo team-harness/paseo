@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `f9b230cbd49300a9f818d1165baf641819dc8fcd`，同步于 2026-12-29。
-- 最近同步 merge commit：`8d964b66b02cb396c1fbe2ed76a8984c63e661d5`，同步于 2026-12-29。
+- 最近同步基线：`upstream/main` = `42bd20ad871016ccea488f5e23daaaf4b5e5be67`，同步于 2026-12-30。
+- 最近同步 merge commit：`e20f0bf1133cc40c1dd402d008cc65761c22850d`，同步于 2026-12-30。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,14 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-30 · `upstream/main` `42bd20ad8` / `0.23.1`
+
+- 分两次合并（`6c78a3c6d`、`e20f0bf11`），共纳入 50 个上游提交。Agent 列表、搜索和归档改用有界查询，Codex Business 同一工作区按用户区分用量。修复会话关闭后历史缺页、命令后排队的问题未投递及服务端启动缺少直接依赖。Workflows 的 Agent 和集成步骤可配置重试、退避和错误处理。
+- 采用上游编辑器接口、GPUI 编辑器、启动缓存和侧边栏虚拟化。在共享接口保留可选的选区回调，Web 编辑器继续传递选区，保留只读源码的行定位。恢复 9 种语言的评论反馈和会话状态文案，修正中文术语。浏览器查找测试按运行平台派发快捷键。
+- 复核 15 项，保留状态汇总与定价、已有 Agent 排程、只读分享、侧边栏项目名、常用 Prompt、选区引用与 Review、标签切回跟随最新消息、完整用户消息历史、旧 Host 有界分页、Agent replacement 卡死恢复及独立打包。Task Agent 工作区继承与 Markdown 源码切换沿用上游实现，本轮无下线项。
+- Server、CLI、Workflows、音频模块、桌面主进程编译及 Web 导出通过。全仓类型、lint、格式及定向测试通过，含隔离服务启动和 Chromium 文件评论保存、Changes 面板回看。上游生成的两份 Props.cpp 共 4 行含行尾空格，保留生成内容，其余合入文件通过 Git 空白检查。
+- Nix 下载中断后使用本机 npm 缓存补齐依赖并逐包校验，按仓库锁定的缓存格式计算两次合并的依赖哈希，用前次基线及两版上游哈希交叉验证。按约定仅同步源码、验证和推送，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-29 · `upstream/main` `f9b230cbd` / `0.23.0`
 
