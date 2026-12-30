@@ -602,6 +602,8 @@ function createNoopWorkspaceRegistry(): WorkspaceRegistry {
     listActive: async () => [],
     countAll: async () => 0,
     listArchived: async () => [],
+    listMetadataByIds: async () => new Map(),
+    listWorkspaceIdsByFilter: async () => [],
     listUntrusted: async () => [],
     listByDirectories: async () => [],
     listNearDirectories: async () => [],

@@ -169,11 +169,11 @@ class EmptyAgentStorage {
   async listByWorkspaces() {
     return [];
   }
+  async archivedAgentUpdates() {
+    return [];
+  }
   async lastUserMessageAtByWorkspace() {
     return new Map<string, string>();
-  }
-  async listAll() {
-    return [];
   }
 }
 

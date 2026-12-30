@@ -188,17 +188,36 @@ function collectSourceFiles(directory: string): string[] {
   });
 }
 
+let appSources: { path: string; contents: string }[] | undefined;
+
+function readAppSources(): { path: string; contents: string }[] {
+  appSources ??= collectSourceFiles(appSourceRoot).map((path) => ({
+    path: relative(appSourceRoot, path),
+    contents: readFileSync(path, "utf8"),
+  }));
+  return appSources;
+}
+
 function findUntranslatedConnectionErrors(): string[] {
-  return collectSourceFiles(appSourceRoot).flatMap((path) => {
-    const contents = readFileSync(path, "utf8");
+  return readAppSources().flatMap(({ path, contents }) => {
     const matches = [...untranslatedConnectionErrors, ...untranslatedLocalFallbacks].filter(
       (text) => contents.includes(`"${text}"`) || contents.includes(`\`${text}`),
     );
     if (matches.length === 0) {
       return [];
     }
-    return [`${relative(appSourceRoot, path)}: ${matches.join(", ")}`];
+    return [`${path}: ${matches.join(", ")}`];
   });
+}
+
+/** i18next renders an unknown key as the key itself, so a typo reaches the user as text. */
+function findUnknownTranslationKeys(): string[] {
+  const known = new Set(canonicalKeys(en));
+  return readAppSources().flatMap(({ path, contents }) =>
+    Array.from(contents.matchAll(/\bt\(\s*"([^"]+)"/g), ([, key]) => key)
+      .filter((key) => !known.has(key))
+      .map((key) => `${path}: ${key}`),
+  );
 }
 
 describe("translation resources", () => {
@@ -599,6 +618,10 @@ describe("translation resources", () => {
     expect(zhCN.statusBar.pins.title).toBe("固定会话");
     expect(zhCN.statusBar.rows.cost).toBe("总费用");
     expect(zhCN.statusBar.rows.costToday).toBe("今日估算");
+  });
+
+  it("only looks up keys that exist", () => {
+    expect(findUnknownTranslationKeys()).toEqual([]);
   });
 
   it("includes shared shell keys for the Batch 1 migration", () => {

@@ -568,6 +568,15 @@ export const ar: TranslationResources = {
     fallbackTitle: "جلسة جديدة",
     badges: {
       archived: "مؤرشف",
+      pending: "بانتظار الموافقة: {{count}}",
+      attention: "يحتاج إلى انتباه",
+    },
+    status: {
+      error: "خطأ",
+      running: "قيد التشغيل",
+      initializing: "جارٍ التهيئة",
+      idle: "خامل",
+      closed: "مغلق",
     },
   },
   message: {
@@ -791,6 +800,13 @@ export const ar: TranslationResources = {
       linkCopiedLabel: "الرابط",
       openFailed: "تعذر فتح الرابط",
     },
+    imageActions: {
+      copyImage: "نسخ الصورة",
+      saveImageAs: "حفظ الصورة باسم…",
+      imageCopiedLabel: "الصورة",
+      copyFailed: "تعذر نسخ الصورة",
+      saveFailed: "تعذر حفظ الصورة",
+    },
     fileActions: {
       revealInFiles: "إظهار في الملفات",
       openInDefaultApp: "فتح بالتطبيق الافتراضي",
@@ -928,6 +944,7 @@ export const ar: TranslationResources = {
         reservedName: "هذا الاسم محجوز. اختر اسمًا آخر.",
         invalidName: "أدخل اسمًا لا يتجاوز 80 حرفًا.",
         notFound: "لم يعد هذا الملف موجودًا.",
+        loadFailed: "تعذر تحميل ملفات المتصفح.",
         saveFailed: "تعذر حفظ الملف. حاول مرة أخرى.",
         attachFailed: "تعذر فتح علامة التبويب هذه في ملف المتصفح الخاص بها.",
       },
@@ -3275,6 +3292,17 @@ export const ar: TranslationResources = {
       lines: "الأسطر {{start}}-{{end}}",
       diffLine: "السطر {{line}} ({{side}})",
     },
+    feedback: {
+      send: "إرسال الملاحظات ({{count}})",
+      sending: "جارٍ إرسال الملاحظات ({{count}})",
+      chooseAgent: "اختر وكيلاً",
+      sent: "تم إرسال الملاحظات إلى {{recipient}}",
+      "no-agents": "افتح علامة تبويب وكيل في مساحة العمل هذه لإرسال الملاحظات.",
+      disconnected: "اتصل بالمضيف لإرسال الملاحظات.",
+      "no-context": "لم تعد التعليقات المحفوظة تتطابق مع هذا الفرق.",
+      failed: "تعذر إرسال الملاحظات. حاول مرة أخرى.",
+      prompt: "يرجى معالجة مراجعة الكود هذه.",
+    },
     summary: {
       title: "تعليقات المراجعة",
       count: "{{count}} تعليقات",
@@ -3969,6 +3997,8 @@ export const ar: TranslationResources = {
     shortcuts: {
       dialogTitle: "الاختصارات",
       searchPlaceholder: "البحث في الاختصارات",
+      clearSearch: "مسح البحث",
+      noSearchMatches: 'لا توجد اختصارات تطابق "{{query}}"',
       unavailableOnMobile: "اختصارات لوحة المفاتيح متاحة فقط على سطح المكتب",
       capturePrompt: "اضغط على الاختصار...",
       captureIndexPrompt: "اختم برقم من 1 إلى 9.",

@@ -563,6 +563,15 @@ export const ko: TranslationResources = {
     fallbackTitle: "새 세션",
     badges: {
       archived: "보관됨",
+      pending: "승인 대기 {{count}}건",
+      attention: "확인 필요",
+    },
+    status: {
+      error: "오류",
+      running: "실행 중",
+      initializing: "초기화 중",
+      idle: "대기 중",
+      closed: "종료됨",
     },
   },
   message: {
@@ -786,6 +795,13 @@ export const ko: TranslationResources = {
       linkCopiedLabel: "링크",
       openFailed: "링크를 열 수 없습니다",
     },
+    imageActions: {
+      copyImage: "이미지 복사",
+      saveImageAs: "이미지를 다른 이름으로 저장…",
+      imageCopiedLabel: "이미지",
+      copyFailed: "이미지를 복사할 수 없습니다",
+      saveFailed: "이미지를 저장할 수 없습니다",
+    },
     fileActions: {
       revealInFiles: "파일에서 보기",
       openInDefaultApp: "기본 앱으로 열기",
@@ -923,6 +939,7 @@ export const ko: TranslationResources = {
         reservedName: "예약된 이름입니다. 다른 이름을 선택하세요.",
         invalidName: "80자 이하의 이름을 입력하세요.",
         notFound: "이 프로필은 더 이상 존재하지 않습니다.",
+        loadFailed: "브라우저 프로필을 불러오지 못했습니다.",
         saveFailed: "프로필을 저장하지 못했습니다. 다시 시도하세요.",
         attachFailed: "이 탭을 해당 브라우저 프로필로 열지 못했습니다.",
       },
@@ -3236,6 +3253,17 @@ export const ko: TranslationResources = {
       lines: "{{start}}-{{end}}행",
       diffLine: "{{line}}행 ({{side}})",
     },
+    feedback: {
+      send: "피드백 보내기 ({{count}})",
+      sending: "피드백 전송 중 ({{count}})",
+      chooseAgent: "에이전트 선택",
+      sent: "{{recipient}}에게 피드백을 보냈습니다",
+      "no-agents": "피드백을 보내려면 이 작업 공간에서 에이전트 탭을 여세요.",
+      disconnected: "피드백을 보내려면 호스트에 연결하세요.",
+      "no-context": "저장된 댓글이 더 이상 이 변경 사항과 일치하지 않습니다.",
+      failed: "피드백 전송에 실패했습니다. 다시 시도하세요.",
+      prompt: "이 코드 리뷰를 반영해 주세요.",
+    },
     summary: {
       title: "리뷰 댓글",
       count: "댓글 {{count}}개",
@@ -3943,6 +3971,8 @@ export const ko: TranslationResources = {
     shortcuts: {
       dialogTitle: "단축키",
       searchPlaceholder: "검색 단축키",
+      clearSearch: "검색 지우기",
+      noSearchMatches: '"{{query}}"와 일치하는 단축키가 없습니다',
       unavailableOnMobile: "키보드 단축키는 데스크톱에서만 사용할 수 있습니다",
       capturePrompt: "단축키를 누르세요...",
       captureIndexPrompt: "마지막에 1부터 9까지의 숫자를 입력하세요.",

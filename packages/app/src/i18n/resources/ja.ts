@@ -566,6 +566,15 @@ export const ja: TranslationResources = {
     fallbackTitle: "新しいセッション",
     badges: {
       archived: "アーカイブ済み",
+      pending: "承認待ち {{count}} 件",
+      attention: "要確認",
+    },
+    status: {
+      error: "エラー",
+      running: "実行中",
+      initializing: "初期化中",
+      idle: "待機中",
+      closed: "終了",
     },
   },
   message: {
@@ -789,6 +798,13 @@ export const ja: TranslationResources = {
       linkCopiedLabel: "リンク",
       openFailed: "リンクを開けませんでした",
     },
+    imageActions: {
+      copyImage: "画像をコピー",
+      saveImageAs: "名前を付けて画像を保存…",
+      imageCopiedLabel: "画像",
+      copyFailed: "画像をコピーできませんでした",
+      saveFailed: "画像を保存できませんでした",
+    },
     fileActions: {
       revealInFiles: "ファイル一覧で表示",
       openInDefaultApp: "既定のアプリで開く",
@@ -926,6 +942,7 @@ export const ja: TranslationResources = {
         reservedName: "この名前は予約されています。別の名前を選んでください。",
         invalidName: "80文字以内の名前を入力してください。",
         notFound: "このプロファイルはもう存在しません。",
+        loadFailed: "ブラウザープロファイルを読み込めませんでした。",
         saveFailed: "プロファイルを保存できませんでした。もう一度お試しください。",
         attachFailed: "このタブを該当のブラウザープロファイルで開けませんでした。",
       },
@@ -3246,6 +3263,18 @@ export const ja: TranslationResources = {
       lines: "{{start}}-{{end}} 行目",
       diffLine: "{{line}} 行目 ({{side}})",
     },
+    feedback: {
+      send: "フィードバックを送信 ({{count}})",
+      sending: "フィードバックを送信中 ({{count}})",
+      chooseAgent: "エージェントを選択",
+      sent: "{{recipient}} にフィードバックを送信しました",
+      "no-agents":
+        "フィードバックを送信するには、このワークスペースでエージェントタブを開いてください。",
+      disconnected: "フィードバックを送信するにはホストに接続してください。",
+      "no-context": "保存したコメントはこの差分と一致しなくなりました。",
+      failed: "フィードバックを送信できませんでした。もう一度お試しください。",
+      prompt: "このコードレビューに対応してください。",
+    },
     summary: {
       title: "レビューコメント",
       count: "{{count}} 件のコメント",
@@ -3906,6 +3935,8 @@ export const ja: TranslationResources = {
     shortcuts: {
       dialogTitle: "ショートカット",
       searchPlaceholder: "ショートカットを検索",
+      clearSearch: "検索をクリア",
+      noSearchMatches: "「{{query}}」に一致するショートカットはありません",
       unavailableOnMobile: "キーボードショートカットはデスクトップでのみ利用できます",
       capturePrompt: "ショートカットを押してください...",
       captureIndexPrompt: "最後に1〜9の数字を入力してください。",

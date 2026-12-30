@@ -569,6 +569,15 @@ export const es: TranslationResources = {
     fallbackTitle: "Nueva sesión",
     badges: {
       archived: "Archivado",
+      pending: "Pendientes: {{count}}",
+      attention: "Requiere atención",
+    },
+    status: {
+      error: "Error",
+      running: "En ejecución",
+      initializing: "Iniciando",
+      idle: "Inactivo",
+      closed: "Cerrado",
     },
   },
   message: {
@@ -792,6 +801,13 @@ export const es: TranslationResources = {
       linkCopiedLabel: "Enlace",
       openFailed: "No se pudo abrir el enlace",
     },
+    imageActions: {
+      copyImage: "Copiar imagen",
+      saveImageAs: "Guardar imagen como…",
+      imageCopiedLabel: "Imagen",
+      copyFailed: "No se pudo copiar la imagen",
+      saveFailed: "No se pudo guardar la imagen",
+    },
     fileActions: {
       revealInFiles: "Mostrar en Archivos",
       openInDefaultApp: "Abrir con la app predeterminada",
@@ -929,6 +945,7 @@ export const es: TranslationResources = {
         reservedName: "Este nombre está reservado. Elige otro nombre.",
         invalidName: "Introduce un nombre de hasta 80 caracteres.",
         notFound: "Este perfil ya no existe.",
+        loadFailed: "No se pudieron cargar los perfiles del navegador.",
         saveFailed: "No se pudo guardar el perfil. Inténtalo de nuevo.",
         attachFailed: "No se pudo abrir esta pestaña en su perfil del navegador.",
       },
@@ -3266,6 +3283,17 @@ export const es: TranslationResources = {
       lines: "Líneas {{start}}-{{end}}",
       diffLine: "Línea {{line}} ({{side}})",
     },
+    feedback: {
+      send: "Enviar comentarios ({{count}})",
+      sending: "Enviando comentarios ({{count}})",
+      chooseAgent: "Elegir un agente",
+      sent: "Comentarios enviados a {{recipient}}",
+      "no-agents": "Abre una pestaña de agente en este espacio de trabajo para enviar comentarios.",
+      disconnected: "Conéctate al host para enviar comentarios.",
+      "no-context": "Los comentarios guardados ya no coinciden con este diff.",
+      failed: "No se pudieron enviar los comentarios. Inténtalo de nuevo.",
+      prompt: "Por favor, atiende esta revisión de código.",
+    },
     summary: {
       title: "Comentarios de revisión",
       count: "{{count}} comentarios",
@@ -3934,6 +3962,8 @@ export const es: TranslationResources = {
     shortcuts: {
       dialogTitle: "Atajos",
       searchPlaceholder: "Buscar atajos",
+      clearSearch: "Borrar búsqueda",
+      noSearchMatches: 'Ningún atajo coincide con "{{query}}"',
       unavailableOnMobile: "Los atajos de teclado solo están disponibles en el escritorio",
       capturePrompt: "Presione el acceso directo...",
       captureIndexPrompt: "Termina con un número del 1 al 9.",

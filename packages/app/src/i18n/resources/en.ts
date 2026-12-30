@@ -560,6 +560,15 @@ export const en = {
     fallbackTitle: "New session",
     badges: {
       archived: "Archived",
+      pending: "{{count}} pending",
+      attention: "Needs attention",
+    },
+    status: {
+      error: "Error",
+      running: "Running",
+      initializing: "Initializing",
+      idle: "Idle",
+      closed: "Closed",
     },
   },
   message: {
@@ -783,6 +792,13 @@ export const en = {
       linkCopiedLabel: "Link",
       openFailed: "Couldn't open link",
     },
+    imageActions: {
+      copyImage: "Copy Image",
+      saveImageAs: "Save Image As…",
+      imageCopiedLabel: "Image",
+      copyFailed: "Couldn't copy image",
+      saveFailed: "Couldn't save image",
+    },
     fileActions: {
       revealInFiles: "Reveal in Files",
       openInDefaultApp: "Open in default app",
@@ -920,6 +936,7 @@ export const en = {
         reservedName: "This name is reserved",
         invalidName: "Use up to 80 characters",
         notFound: "Profile not found",
+        loadFailed: "Unable to load browser profiles",
         saveFailed: "Unable to save profile",
         attachFailed: "Unable to open browser profile",
       },
@@ -3226,6 +3243,17 @@ export const en = {
       lines: "Lines {{start}}-{{end}}",
       diffLine: "Line {{line}} ({{side}})",
     },
+    feedback: {
+      send: "Send feedback ({{count}})",
+      sending: "Sending feedback ({{count}})",
+      chooseAgent: "Choose an agent",
+      sent: "Feedback sent to {{recipient}}",
+      "no-agents": "Open an agent tab in this workspace to send feedback.",
+      disconnected: "Connect to the host to send feedback.",
+      "no-context": "Saved comments no longer match this diff.",
+      failed: "Failed to send feedback. Try again.",
+      prompt: "Please address this code review.",
+    },
     summary: {
       title: "Review comments",
       count: "{{count}} comments",
@@ -4022,6 +4050,8 @@ export const en = {
     shortcuts: {
       dialogTitle: "Shortcuts",
       searchPlaceholder: "Search shortcuts",
+      clearSearch: "Clear search",
+      noSearchMatches: 'No shortcuts match "{{query}}"',
       unavailableOnMobile: "Keyboard shortcuts are only available on desktop",
       capturePrompt: "Press shortcut...",
       captureIndexPrompt: "End with a number from 1 to 9.",
