@@ -148,6 +148,7 @@ import {
 import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 import {
   deleteAttachments,
+  holdSavedAttachments,
   persistAttachmentFromBlob,
   persistAttachmentFromDataUrl,
   persistAttachmentFromFileUri,
@@ -1880,13 +1881,15 @@ function ComposerContentImpl({
     ) => {
       setAttachingImageTargets((targets) => [...targets, targetKey]);
       try {
-        const newImages = await pickAndPersistImages({
-          pickImages: pickSource,
-          persister: composerImageAttachmentPersister,
+        await holdSavedAttachments(async () => {
+          const newImages = await pickAndPersistImages({
+            pickImages: pickSource,
+            persister: composerImageAttachmentPersister,
+          });
+          if (newImages.length > 0) {
+            addImages(newImages);
+          }
         });
-        if (newImages.length > 0) {
-          addImages(newImages);
-        }
       } catch (error) {
         console.error("[Composer] Failed to attach images:", error);
         toastErrorRef.current(failureMessage);
