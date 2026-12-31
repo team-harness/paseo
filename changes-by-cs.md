@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `42bd20ad871016ccea488f5e23daaaf4b5e5be67`，同步于 2026-12-30。
-- 最近同步 merge commit：`e20f0bf1133cc40c1dd402d008cc65761c22850d`，同步于 2026-12-30。
+- 最近同步基线：`upstream/main` = `355ff467efad0e4498da3ee1ed0329d47dc56d79`，同步于 2026-12-31。
+- 最近同步 merge commit：`3ebe8d476da155b982e9a1f4981c00a766a588d8`，同步于 2026-12-31。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,13 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-31 · `upstream/main` `355ff467e` / `0.23.2`
+
+- 合并 `3ebe8d476` 纳入 29 个提交。上游按 Host 拆分设置页，Workflows 支持多个触发器和独立入口，修复文件保存竞争、Codex 自定义模型恢复及折叠回复遗漏，减少 SQLite 写入和插件连接开销。
+- 设置页沿用上游布局，将状态栏底部留白计算迁入 CompactListScreen。Relay 弹窗测试采用上游滚动等待逻辑。进程启动测试通过 PATH 查找 true，兼容 macOS。复核 15 项，Task Agent 工作区继承和 Markdown 源码切换沿用上游，其余保留，含状态汇总、定价、已有 Agent 排程、只读分享、项目名、常用 Prompt、选区与 Review、标签跟随、完整消息历史、有界分页、卡死恢复和独立打包。本轮无下线项。
+- Server 和 CLI 清理旧产物后重建，严格依赖安装及隔离服务启动通过。Workflows、桌面主进程编译、类型、lint、格式检查通过。App、Server、协议和 Workflows 定向测试共 620 项通过，7 项按平台跳过。
+- 通过本机缓存和断点续传补齐依赖，逐包校验后重算 Nix 哈希，复算前一版 fork 和本轮上游均匹配。沿用近期源码同步范围，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-30 · `upstream/main` `42bd20ad8` / `0.23.1`
 
