@@ -2430,6 +2430,7 @@ export const fr: TranslationResources = {
   devices: {
     title: "Appareils",
     waysToConnect: "Moyens de connexion",
+    waysToConnectOff: "Désactivé",
     docs: "Docs",
     docsAccessibility: "Ouvrir la documentation sur la connectivité",
     refresh: "Actualiser",
@@ -3441,12 +3442,9 @@ export const fr: TranslationResources = {
     loading: "Chargement des paramètres…",
     loadFailed: "Impossible de charger les paramètres",
     groups: {
-      app: "Cet appareil",
-      host: "Hôte",
-    },
-    hostPicker: {
-      switchHost: "Changer d’hôte",
-      local: "Local",
+      app: "Cette application",
+      onThisDevice: "Sur cet appareil",
+      onThisHost: "Sur cet hôte",
     },
     backToWorkspace: "Retour",
     addHost: "Ajouter un hôte",
@@ -3477,9 +3475,6 @@ export const fr: TranslationResources = {
       about: "À propos",
     },
     clientHosts: {
-      title: "Hôtes enregistrés",
-      info: "Hôtes auxquels cet appareil se connecte. Les noms, icônes, badges et routes ici ne concernent que cet appareil.",
-      backToHosts: "Retour aux hôtes",
       routesTitle: "Comment cet appareil se connecte",
       routesInfo:
         "Routes enregistrées utilisées par cet appareil pour joindre cet hôte. Paseo choisit la plus rapide disponible.",
@@ -3611,7 +3606,7 @@ export const fr: TranslationResources = {
     },
     hostSections: {
       projects: "Projets",
-      connections: "Connexions",
+      connection: "Connexion",
       agents: "Agents",
       tools: "Outils et instructions",
       agentProfiles: "Profils d’agent",
@@ -4146,7 +4141,7 @@ export const fr: TranslationResources = {
         guidance: "Supprimez cet hôte, puis ajoutez-le à nouveau avec son mot de passe.",
       },
       appearance: {
-        title: "Apparence",
+        title: "Nom et icône",
         name: {
           label: "Nom",
         },

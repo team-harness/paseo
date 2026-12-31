@@ -438,6 +438,110 @@ const CASES = [
     native: path.join(APP_DIR, "src/components/image-context-menu/actions.ts"),
     web: path.join(APP_DIR, "src/components/image-context-menu/actions.ts"),
   },
+  {
+    label: "resize drag cursor",
+    origin: path.join(APP_DIR, "src/components/resize-handle/handle.tsx"),
+    specifier: "./drag-cursor",
+    gpui: path.join(APP_DIR, "src/components/resize-handle/drag-cursor.gpui.tsx"),
+    native: path.join(APP_DIR, "src/components/resize-handle/drag-cursor.ts"),
+    web: path.join(APP_DIR, "src/components/resize-handle/drag-cursor.web.ts"),
+  },
+  {
+    label: "markdown link hover",
+    origin: path.join(APP_DIR, "src/components/markdown/renderer.tsx"),
+    specifier: "./link-hover",
+    gpui: path.join(APP_DIR, "src/components/markdown/link-hover/index.gpui.tsx"),
+    native: path.join(APP_DIR, "src/components/markdown/link-hover/index.tsx"),
+    web: path.join(APP_DIR, "src/components/markdown/link-hover/index.tsx"),
+  },
+  {
+    label: "overlay registration",
+    origin: path.join(APP_DIR, "src/keyboard/internal/overlay.ts"),
+    specifier: "./overlay-registration",
+    gpui: path.join(APP_DIR, "src/keyboard/internal/overlay-registration.gpui.ts"),
+    native: path.join(APP_DIR, "src/keyboard/internal/overlay-registration.ts"),
+    web: path.join(APP_DIR, "src/keyboard/internal/overlay-registration.web.ts"),
+  },
+  {
+    label: "focus origin",
+    origin: path.join(APP_DIR, "src/components/model-browser.tsx"),
+    specifier: "@/components/ui/focus-origin",
+    gpui: path.join(APP_DIR, "src/components/ui/focus-origin.gpui.ts"),
+    native: path.join(APP_DIR, "src/components/ui/focus-origin.ts"),
+    web: path.join(APP_DIR, "src/components/ui/focus-origin.web.ts"),
+  },
+  {
+    label: "scroll active option",
+    origin: path.join(APP_DIR, "src/hosts/host-chooser.tsx"),
+    specifier: "@/components/ui/scroll-active-option",
+    gpui: path.join(APP_DIR, "src/components/ui/scroll-active-option.gpui.ts"),
+    native: path.join(APP_DIR, "src/components/ui/scroll-active-option.ts"),
+    web: path.join(APP_DIR, "src/components/ui/scroll-active-option.web.ts"),
+  },
+  {
+    label: "model browser focus",
+    origin: path.join(APP_DIR, "src/components/model-browser.tsx"),
+    specifier: "@/components/model-browser-focus",
+    gpui: path.join(APP_DIR, "src/components/model-browser-focus.gpui.ts"),
+    native: path.join(APP_DIR, "src/components/model-browser-focus.ts"),
+    web: path.join(APP_DIR, "src/components/model-browser-focus.web.ts"),
+  },
+  {
+    label: "add project flow focused control",
+    origin: path.join(APP_DIR, "src/add-project-flow/index.tsx"),
+    specifier: "./focused-control",
+    gpui: path.join(APP_DIR, "src/add-project-flow/focused-control.gpui.ts"),
+    native: path.join(APP_DIR, "src/add-project-flow/focused-control.ts"),
+    web: path.join(APP_DIR, "src/add-project-flow/focused-control.web.ts"),
+  },
+  {
+    label: "use enter to unarchive",
+    origin: path.join(APP_DIR, "src/screens/workspace/workspace-route-state-views.tsx"),
+    specifier: "@/screens/workspace/use-enter-to-unarchive",
+    gpui: path.join(APP_DIR, "src/screens/workspace/use-enter-to-unarchive.gpui.ts"),
+    native: path.join(APP_DIR, "src/screens/workspace/use-enter-to-unarchive.ts"),
+    web: path.join(APP_DIR, "src/screens/workspace/use-enter-to-unarchive.web.ts"),
+  },
+  {
+    label: "anchor move listener",
+    origin: path.join(APP_DIR, "src/components/ui/hover-card.tsx"),
+    specifier: "./anchor-move-listener",
+    gpui: path.join(APP_DIR, "src/components/ui/anchor-move-listener.gpui.ts"),
+    native: path.join(APP_DIR, "src/components/ui/anchor-move-listener.ts"),
+    web: path.join(APP_DIR, "src/components/ui/anchor-move-listener.web.ts"),
+  },
+  {
+    label: "tooltip focus",
+    origin: path.join(APP_DIR, "src/components/ui/tooltip.tsx"),
+    specifier: "./tooltip-focus",
+    gpui: path.join(APP_DIR, "src/components/ui/tooltip-focus.gpui.ts"),
+    native: path.join(APP_DIR, "src/components/ui/tooltip-focus.ts"),
+    web: path.join(APP_DIR, "src/components/ui/tooltip-focus.web.ts"),
+  },
+  {
+    label: "middle click close",
+    origin: path.join(APP_DIR, "src/screens/workspace/tabs/tab-strip.tsx"),
+    specifier: "./middle-click-close",
+    gpui: path.join(APP_DIR, "src/screens/workspace/tabs/middle-click-close.gpui.ts"),
+    native: path.join(APP_DIR, "src/screens/workspace/tabs/middle-click-close.ts"),
+    web: path.join(APP_DIR, "src/screens/workspace/tabs/middle-click-close.web.ts"),
+  },
+  {
+    label: "hover safe zone",
+    origin: path.join(APP_DIR, "src/components/ui/hover-card.tsx"),
+    specifier: "@/hooks/use-hover-safe-zone",
+    gpui: path.join(APP_DIR, "src/hooks/use-hover-safe-zone.gpui.ts"),
+    native: path.join(APP_DIR, "src/hooks/use-hover-safe-zone.ts"),
+    web: path.join(APP_DIR, "src/hooks/use-hover-safe-zone.web.ts"),
+  },
+  {
+    label: "combobox placement policy",
+    origin: path.join(APP_DIR, "src/components/ui/combobox.tsx"),
+    specifier: "./combobox-placement-policy",
+    gpui: path.join(APP_DIR, "src/components/ui/combobox-placement-policy.gpui.ts"),
+    native: path.join(APP_DIR, "src/components/ui/combobox-placement-policy.ts"),
+    web: path.join(APP_DIR, "src/components/ui/combobox-placement-policy.web.ts"),
+  },
 ];
 
 // The file each non-GPUI target resolves: Electron may have its own, otherwise the platform's
@@ -839,6 +943,15 @@ describe("GPUI Metro platform rule", () => {
         "@mattermost/react-native-paste-input",
       ),
     ).toBe(path.join(GPUI_DIR, "adapters/paste-input.js"));
+    expect(resolve(path.join(APP_DIR, "src/utils/app-version.ts"), "expo-constants")).toBe(
+      path.join(GPUI_DIR, "adapters/expo-constants.js"),
+    );
+    expect(
+      resolve(
+        path.join(APP_DIR, "../../node_modules/expo-linking/build/Linking.js"),
+        "./ExpoLinking",
+      ),
+    ).toBe(path.join(GPUI_DIR, "adapters/expo-linking.js"));
   });
 
   test("editor capabilities enable editing and Vim on GPUI and web/Electron, and disable them on mobile", async () => {

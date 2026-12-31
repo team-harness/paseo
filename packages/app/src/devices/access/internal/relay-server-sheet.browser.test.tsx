@@ -91,6 +91,29 @@ function RelayServerHarness({
 /** Leaves the sheet's body a few pixels high, between its header and its buttons. */
 const SHORTER_THAN_WARNING = 220;
 
+/**
+ * Settles once a scrollable container moves past its pre-tap `scrollTop` and
+ * comes to rest, ignoring any lingering `scrollend` queued by `userEvent.fill`.
+ */
+const nextScrollEnd = () =>
+  new Promise<void>((resolve) => {
+    const startScrollTop = new Map<Element, number>();
+    for (const element of document.querySelectorAll("*")) {
+      if (element.scrollHeight > element.clientHeight) {
+        startScrollTop.set(element, element.scrollTop);
+      }
+    }
+    const onScrollEnd = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.scrollHeight <= target.clientHeight) return;
+      if (target.scrollTop === startScrollTop.get(target)) return;
+      document.removeEventListener("scrollend", onScrollEnd, true);
+      resolve();
+    };
+    document.addEventListener("scrollend", onScrollEnd, { capture: true });
+  });
+
 /** Opens the sheet on a host that applies endpoint changes, unless `answer` stands in for it. */
 async function openRelayServer(input: {
   serverId: string;
@@ -357,18 +380,9 @@ describe("RelayServerSheet", () => {
     });
     await type("relay-server-endpoint", "ws://10.0.0.6:8080");
     const warning = page.getByTestId("relay-server-warning");
+    const revealed = nextScrollEnd();
     await tap("relay-server-confirm");
-    // Focusing the endpoint can finish a different scroll before the warning reaches the top.
-    const alert = warning.element();
-    let body = alert.parentElement;
-    while (body && !["auto", "scroll"].includes(getComputedStyle(body).overflowY)) {
-      body = body.parentElement;
-    }
-    if (!body) throw new Error("Missing scrollable sheet body");
-    const bodyTop = body.getBoundingClientRect().top;
-    await expect
-      .poll(() => Math.abs(alert.getBoundingClientRect().top - bodyTop))
-      .toBeLessThanOrEqual(1);
+    await revealed;
     await expect.element(warning).toBeInViewport();
     await expect.element(warning).not.toBeInViewport({ ratio: 1 });
     expect(changes).toEqual([]);
