@@ -9,8 +9,8 @@
 - Fork remote：`origin` -> `git@github.com:team-harness/paseo.git`
 - 上游 remote：`upstream` -> `git@github.com:getpaseo/paseo.git`
 - 初始记录基线：`upstream/main` = `f2ebac931c60ed423968f1aa07ba78c0a0b2776c`，记录于 2026-07-14。
-- 最近同步基线：`upstream/main` = `355ff467efad0e4498da3ee1ed0329d47dc56d79`，同步于 2026-12-31。
-- 最近同步 merge commit：`3ebe8d476da155b982e9a1f4981c00a766a588d8`，同步于 2026-12-31。
+- 最近同步基线：`upstream/main` = `db229506e6c8168a06ff085c0f8e3137f889aa2c`，同步于 2026-12-31。
+- 最近同步 merge commit：`f88625bfc05aad7040e42c690f9641328e20ddaf`，同步于 2026-12-31。
 
 同步时以 `upstream/main` 为原作者来源，不要把 `origin` 误认为上游。
 
@@ -36,6 +36,13 @@
 - EAS 上传必须使用仓库根目录 `.easignore` 排除本地依赖、桌面产物、generated native project、工具状态和凭据，避免把本机构建缓存上传到云端。
 
 ## 最近同步判断
+
+### 2026-12-31 晚 · `upstream/main` `db229506e` / `0.23.2`
+
+- 合并 `f88625bfc` 纳入 7 个提交。上游修复粘贴和拖入的附件丢失、空闲运行时回收后无法回退对话的问题，调整 Windows 浏览器代理的套接字归属检查，更新 GPUI 运行时与赞助链接。
+- 复核 15 项。已有 Agent 计划的 CLI 创建、详情和日志使用上游实现。保留表单中的 Agent 选择、Prompt 编辑、输入法和旧 heartbeat 周期兼容。附件交付与对话回退改动保留 fork 的消息历史、选区引用与 replacement 恢复。本轮无下线项。
+- Server、CLI 和桌面主进程编译、类型、lint、格式检查通过。Vitest 通过 126 项，按平台跳过 2 项。Chromium 通过 4 项，CLI 计划命令 6 组断言通过。隔离测试结束时 worker 正常退出，监管进程因 esbuild 已停止而返回 1，测试脚本返回 0。
+- 沿用近期源码同步范围，跳过安装包构建、OSS 上传和 Lark 通知。
 
 ### 2026-12-31 · `upstream/main` `355ff467e` / `0.23.2`
 
@@ -1043,7 +1050,7 @@
 
 ### 2. 计划任务选择已有 Agent
 
-**状态**：fork 功能。主要提交：`231d25f9c`、`c7132c197`。
+**状态**：表单保留 fork 扩展。CLI 使用上游实现，`f33d75d38` 补齐已有 Agent 计划的 inspect 和 logs。主要提交：`231d25f9c`、`c7132c197`。
 
 **用户可见行为**：计划任务表单可以选择已有 Agent 作为执行目标；CLI schedule 创建参数与表单行为保持一致。新建和编辑表单的名称、Prompt 与最大运行次数支持中文等 IME composition。已有 Agent 的计划不再只显示 cadence，可以编辑名称、Prompt 和最大运行次数；旧 heartbeat cadence 无法映射到当前编辑器时，保存其他字段不会强制改写 cadence。
 
